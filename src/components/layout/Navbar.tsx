@@ -37,13 +37,21 @@ export function Navbar() {
     return () => obs.disconnect()
   }, [onHome])
 
+  const scrollToId = (id: string) => {
+    const el = document.getElementById(id)
+    if (!el) return
+    const lenis = window.__lenis
+    if (lenis) lenis.scrollTo(el, { offset: -80 })
+    else el.scrollIntoView({ behavior: 'smooth' })
+  }
+
   const go = (id: string) => {
     setOpen(false)
     if (!onHome) {
       navigate('/')
-      window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 140)
+      window.setTimeout(() => scrollToId(id), 160)
     } else {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+      scrollToId(id)
     }
   }
 
