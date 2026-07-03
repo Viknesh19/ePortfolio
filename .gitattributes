@@ -1,0 +1,15 @@
+# Normalize line endings to LF in the repo for the React app.
+* text=auto eol=lf
+
+# Freeze the archived legacy static site exactly as it was (no EOL conversion).
+legacy/** -text
+
+# Treat binary assets as binary (no diffing / EOL munging).
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary

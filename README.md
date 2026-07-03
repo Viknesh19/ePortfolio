@@ -1,139 +1,81 @@
-# ePortfolio
+# ePortfolio - Vikneshwaran Murugaian
 
-Personal e-portfolio website for Vikneshwaran Murugaian. The site presents profile information, education, certifications, skills, experience, selected projects, and a contact form with a modern IT-focused visual direction.
+A modern, single-page developer portfolio built with **React + TypeScript + Vite**, styled with **Tailwind CSS**, and animated with **Framer Motion**. Dark/light theme, scroll-reveal motion, an animated math-curve preloader, and an interactive projects gallery.
 
-## Overview
+> This is v2 - a full re-platform. The original static HTML/CSS/JS site is archived in [`/legacy`](./legacy).
 
-This is a static portfolio site built with HTML, CSS, and JavaScript. It does not require a build step or backend server, so it can be hosted on GitHub Pages, Netlify, Vercel static hosting, or any basic web server.
+## Highlights
 
-Main sections include:
-
-- Home, profile summary, and contact form
-- About and interests overview
-- Certifications and education timeline
-- Skills and technology interests
-- Experience and project highlights
-- Detailed project outcomes and tools used
-
-## Design Direction
-
-- Recruiter-friendly IT portfolio with a dark technical interface, grid backdrop, contained panels, and concise case-study content
-- Premium 3D + motion layer (added 2026-06-21), all loaded via CDN with no build step
-- Rectangular media panels instead of blob/shaped image masks
-- Responsive dashboard-style sections for skills, education, experience, and project details
-- Accessible focus states, full reduced-motion support, keyboard-friendly controls, and labeled contact form inputs
-
-## Highlights / Features
-
-- Interactive 3D network background on the hero (Vanta NET, desktop + motion-allowed only)
-- 3D parallax tilt on cards and media panels (Vanilla-Tilt)
-- Scroll progress bar, soft cursor glow, and reveal-on-scroll animations
-- Animated stat counters, a typewriter rotating-role line, and a looping tech marquee
-- Skill proficiency meters on the interests page and a vertical education timeline
-- Light / dark theme toggle (remembers your choice, respects system preference, no flash on load)
-- Modern glass "command bar" navigation with a compact "VK" monogram logo and animated active underline
-- Two-column contact section with quick-contact info cards plus the EmailJS form
-- Typography system: Space Grotesk (display) + Sora (body) + JetBrains Mono (code/labels)
-
-All enhancements degrade gracefully: if a CDN library fails to load, or the visitor
-prefers reduced motion, the site falls back to a clean static experience.
-
-## Pages
-
-- `index.html` - home page, about section, selected skills, project preview, and contact form
-- `interest.html` - programming languages, web/backend, mobile development, data analytics, soft skills, and languages
-- `edu.html` - education history, certifications, and achievements
-- `exp.html` - experience and project summary page
-- `project-details.html` - detailed project cards and outcomes
+- **Framer Motion** throughout - hero stagger entrance, scroll reveals, animated counters, typewriter roles, project modal, animated nav indicator.
+- **Spiral "math-curve" preloader** - an Archimedean-spiral particle loader on first paint.
+- **Light / dark theme** - remembers your choice, respects system preference, no flash on load.
+- **Single-page sections** - Hero, About, Skills, Experience, Projects, Education, Contact.
+- **Responsive + accessible** - keyboard-friendly, reduced-motion aware, semantic markup.
+- **Flexible deploy** - one build works on GitHub Pages (subpath), Vercel, Netlify, or a custom domain.
 
 ## Tech Stack
 
-- HTML5
-- CSS3 (custom design system, no framework)
-- JavaScript (vanilla, no build step)
-- EmailJS for contact form submission
-- ScrollReveal for scroll animations
-- Three.js + Vanta.js (NET) for the 3D hero background (CDN)
-- Vanilla-Tilt.js for 3D card tilt (CDN)
-- Font Awesome and Remix Icon for icons
-- Google Fonts: Space Grotesk, Sora, JetBrains Mono
+- React 18 + TypeScript
+- Vite 5 (build tool)
+- Tailwind CSS 3 (design system via CSS variables)
+- Framer Motion 11 (animation)
+- lucide-react (icons)
 
 ## Project Structure
 
 ```text
 .
-|-- css/
-|   `-- style.css
-|-- favicon/
-|-- img/
-|   |-- edu/
-|   |-- int/
-|   `-- project img/
-|-- js/
-|   |-- email.js
-|   |-- enhance.js
-|   |-- script.js
-|   `-- scrollreveal.min.js
-|-- edu.html
-|-- exp.html
-|-- index.html
-|-- interest.html
-|-- project-details.html
-`-- README.md
+├─ index.html              # Vite entry + no-flash theme script
+├─ public/                 # static assets (img/, favicon/)
+├─ src/
+│  ├─ main.tsx             # React entry
+│  ├─ App.tsx              # composition (preloader + sections)
+│  ├─ index.css            # Tailwind + theme tokens + component classes
+│  ├─ data/profile.ts      # ALL content (edit this to update the site)
+│  ├─ hooks/useTheme.ts    # theme state + persistence
+│  ├─ lib/                 # motion presets, asset() base-path helper
+│  └─ components/
+│     ├─ layout/           # Navbar, Footer, Background, ScrollProgress, ThemeToggle, Preloader
+│     ├─ sections/         # Hero, About, Skills, Experience, Projects, Education, Contact
+│     └─ ui/               # Reveal, Section, SectionHeading, Counter, TypeCycle, SkillBar
+├─ legacy/                 # the previous static site (kept for reference)
+└─ .github/workflows/      # GitHub Pages deploy
 ```
 
-## Running Locally
-
-Because this is a static site, you can open `index.html` directly in a browser.
-
-For a local server, you can use any static file server. For example, with Python installed:
+## Getting Started
 
 ```bash
-python -m http.server 8000
+npm install      # install dependencies
+npm run dev      # start dev server (http://localhost:5173)
+npm run build    # production build -> dist/
+npm run preview  # preview the production build
+npm run typecheck
 ```
 
-Then visit:
+## Editing Content
 
-```text
-http://localhost:8000
-```
-
-You can also use Node if available:
-
-```bash
-npx serve .
-```
-
-## Contact Form
-
-The contact form is handled by EmailJS in `js/email.js`.
-
-Before deploying or reusing this project, verify the EmailJS configuration:
-
-- Service ID
-- Template ID
-- Public key
-- Email template fields that match the form inputs in `index.html`
+Almost everything lives in **`src/data/profile.ts`** - profile, roles, stats, skills, experience,
+projects, and education. Update that file and the UI follows. Images go in `public/img/`.
 
 ## Deployment
 
-This project can be deployed as static files. Common options:
+### GitHub Pages (configured)
+1. Push to `main`.
+2. In the repo: **Settings -> Pages -> Build and deployment -> Source: GitHub Actions**.
+3. The workflow in `.github/workflows/deploy.yml` builds with `VITE_BASE=/ePortfolio/` and publishes.
+   Site: `https://viknesh19.github.io/ePortfolio/`.
 
-- GitHub Pages
-- Netlify
-- Vercel
-- Any shared hosting provider that serves HTML/CSS/JS files
+### Vercel / Netlify (later, or with a custom domain)
+Import the repo - framework preset **Vite**, build `npm run build`, output `dist`.
+Leave `VITE_BASE` unset so the base is `/` (correct for a domain root).
 
-When deploying, make sure the folder structure stays unchanged so image, CSS, JavaScript, and favicon paths continue to resolve.
+## Notes
 
-## Maintenance Notes
+- The base path is controlled by the `VITE_BASE` env var (see `vite.config.ts`), so the same
+  codebase deploys to a subpath or a root domain without edits.
+- The contact form opens the visitor's email client via `mailto:` - no backend required.
+- 3D-style visuals use CSS + Framer Motion (no heavy WebGL dependency), keeping the bundle light.
 
-- Keep shared styling in `css/style.css` (the appended "PREMIUM UPGRADE PASS" block holds the newest components).
-- Keep legacy behavior in `js/script.js`; add new motion/3D/UX behavior in `js/enhance.js`.
-- New enhancement hooks are data attributes: `data-tilt`, `data-reveal`, `data-count`/`data-suffix`, `data-meter`, `data-typing`, `data-magnetic`, `data-year`.
-- Tilt a container element (not a bare `<img>`) so the glare overlay can mount.
-- Update repeated navigation/footer links consistently across all HTML pages.
-- Test on mobile and desktop after layout or CSS changes, and with "reduce motion" enabled.
-- Test the EmailJS contact flow after changing `index.html` or `js/email.js`.
-- An internet connection is needed for the CDN libraries (3D/tilt/fonts/icons); offline, the site still works with graceful fallbacks.
-- Preserve the modern tech/recruiter design direction: compact headings, contained sections, rectangular image presentation, and clear project outcome copy.
+---
+
+Designed & built by Vikneshwaran Murugaian.
