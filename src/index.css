@@ -1,0 +1,242 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   THEME TOKENS  (channels are "H S% L%" so Tailwind alpha works)
+   ============================================================ */
+:root,
+[data-theme='dark'] {
+  --bg: 220 34% 6%;
+  --bg-2: 220 30% 9%;
+  --surface: 0 0% 100%;
+  --surface-a: 0.05;
+  --ink: 210 35% 96%;
+  --muted: 214 18% 72%;
+  --line: 0 0% 100%;
+  --line-a: 0.1;
+  --brand: 194 100% 54%;
+  --accent: 156 92% 52%;
+  --shadow: 0 24px 60px hsl(220 60% 2% / 0.45);
+  --grid: 194 100% 70%;
+  --grid-a: 0.05;
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg: 210 40% 97%;
+  --bg-2: 210 38% 92%;
+  --surface: 210 55% 100%;
+  --surface-a: 0.75;
+  --ink: 222 47% 12%;
+  --muted: 220 16% 36%;
+  --line: 215 40% 30%;
+  --line-a: 0.12;
+  --brand: 194 90% 36%;
+  --accent: 160 84% 30%;
+  --shadow: 0 18px 44px hsl(215 40% 40% / 0.12);
+  --grid: 205 60% 35%;
+  --grid-a: 0.06;
+  color-scheme: light;
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+@layer base {
+  * {
+    border-color: hsl(var(--line) / var(--line-a));
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: hsl(var(--bg));
+    color: hsl(var(--muted));
+    font-family: theme('fontFamily.sans');
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: hsl(var(--ink));
+    font-family: theme('fontFamily.display');
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background: hsl(var(--brand) / 0.28);
+    color: hsl(var(--ink));
+  }
+
+  :where(a, button, input, textarea):focus-visible {
+    outline: 2px solid hsl(var(--brand) / 0.9);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 0.6rem;
+  }
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--bg-2));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--line) / 0.25);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--brand) / 0.5);
+  }
+}
+
+/* ============================================================
+   COMPONENTS
+   ============================================================ */
+@layer components {
+  .container-x {
+    width: 100%;
+    max-width: theme('maxWidth.content');
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  .panel {
+    border-radius: 1.25rem;
+    background: hsl(var(--surface) / var(--surface-a));
+    border: 1px solid hsl(var(--line) / var(--line-a));
+    box-shadow: var(--shadow), inset 0 1px 0 hsl(0 0% 100% / 0.06);
+    backdrop-filter: blur(10px);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
+    font-family: theme('fontFamily.mono');
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+    color: hsl(var(--ink));
+    background: hsl(var(--brand) / 0.12);
+    border: 1px solid hsl(var(--brand) / 0.24);
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    color: hsl(var(--ink));
+    background: hsl(var(--surface) / var(--surface-a));
+    border: 1px solid hsl(var(--line) / var(--line-a));
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 0.85rem 1.35rem;
+    border-radius: 999px;
+    font-weight: 500;
+    color: #fff;
+    background: linear-gradient(135deg, hsl(var(--brand)), hsl(var(--accent)));
+    box-shadow: 0 14px 32px hsl(var(--brand) / 0.28);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 42px hsl(var(--brand) / 0.38);
+  }
+  .btn:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 0.85rem 1.35rem;
+    border-radius: 999px;
+    font-weight: 500;
+    color: hsl(var(--ink));
+    background: hsl(var(--surface) / var(--surface-a));
+    border: 1px solid hsl(var(--line) / var(--line-a));
+    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .btn-ghost:hover {
+    transform: translateY(-2px);
+    border-color: hsl(var(--brand) / 0.45);
+  }
+
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 0.8rem;
+    color: hsl(var(--ink));
+    background: hsl(var(--surface) / var(--surface-a));
+    border: 1px solid hsl(var(--line) / var(--line-a));
+    transition: transform 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .icon-btn:hover {
+    transform: translateY(-2px);
+    color: hsl(var(--brand));
+    border-color: hsl(var(--brand) / 0.45);
+  }
+
+  .input {
+    width: 100%;
+    border-radius: 0.85rem;
+    border: 1px solid hsl(var(--line) / var(--line-a));
+    background: hsl(var(--surface) / var(--surface-a));
+    padding: 0.85rem 1rem;
+    color: hsl(var(--ink));
+    transition: border-color 0.2s ease;
+  }
+  .input::placeholder {
+    color: hsl(var(--muted) / 0.8);
+  }
+  .input:focus {
+    border-color: hsl(var(--brand) / 0.5);
+  }
+}
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+@layer utilities {
+  .text-gradient {
+    background: linear-gradient(135deg, hsl(var(--brand)), hsl(var(--accent)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .text-ink-gradient {
+    background: linear-gradient(180deg, hsl(var(--ink)), hsl(var(--ink) / 0.55));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* Respect reduced motion globally (Framer Motion also reads this) */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
