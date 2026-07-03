@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
@@ -80,7 +81,25 @@ function ProjectCard({ p }: { p: Project }) {
   )
 }
 
+const FILTERS = ['All', 'Web', 'Mobile', 'Data', 'AI & Automation'] as const
+type Filter = (typeof FILTERS)[number]
+const TOPICS: Record<string, Filter[]> = {
+  cartip: ['Mobile', 'AI & Automation'],
+  ocr: ['AI & Automation'],
+  'power-platform': ['AI & Automation'],
+  'data-viz': ['Data'],
+  'auto-label': ['AI & Automation'],
+  'pne-systems': ['Web'],
+  lily: ['Web'],
+  leadership: [],
+}
+
 export function Projects() {
+  const [filter, setFilter] = useState<Filter>('All')
+  const shown = useMemo(
+    () => (filter === 'All' ? projects : projects.filter((p) => TOPICS[p.id]?.includes(filter))),
+    [filter],
+  )
   return (
     <section id="projects" className="scroll-mt-24 py-20 sm:py-28">
       <div className="container-x">
@@ -95,14 +114,32 @@ export function Projects() {
           subtitle="A mix of shipped apps, automations, and data work. Open any card for the full case study."
         />
 
+        <div className="mt-8 flex flex-wrap justify-center gap-2">
+          {FILTERS.map((f) => (
+            <button
+              key={f}
+              onClick={() => setFilter(f)}
+              data-cursor
+              className={`rounded-full border px-4 py-2 text-sm transition-colors ${
+                filter === f
+                  ? 'border-transparent bg-brand text-[hsl(220_45%_7%)]'
+                  : 'border-line/15 text-muted hover:text-ink'
+              }`}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+
         <motion.div
+          key={filter}
           variants={staggerContainer}
           initial="hidden"
           whileInView="visible"
           viewport={viewportOnce}
-          className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-3"
+          className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3"
         >
-          {projects.map((p) => (
+          {shown.map((p) => (
             <ProjectCard key={p.id} p={p} />
           ))}
         </motion.div>

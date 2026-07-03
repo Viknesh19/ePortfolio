@@ -1,11 +1,12 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowRight, MapPin, Sparkles } from 'lucide-react'
+import { ArrowRight, Download, MapPin, Sparkles } from 'lucide-react'
 import { profile, stats } from '../../data/profile'
 import { asset } from '../../lib/asset'
 import { fadeUp, staggerContainer } from '../../lib/motion'
 import { TypeCycle } from '../ui/TypeCycle'
 import { Counter } from '../ui/Counter'
-import { VantaBackground } from '../layout/VantaBackground'
+import { Magnetic } from '../ui/Magnetic'
+import { Hero3DLazy } from '../three/Hero3DLazy'
 
 const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 
@@ -93,7 +94,7 @@ export function Hero() {
 
   return (
     <section id="home" className="relative flex min-h-[100svh] items-center overflow-hidden pb-14 pt-28">
-      <VantaBackground />
+      <Hero3DLazy />
       <div className="container-x w-full">
         <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
           <motion.div variants={staggerContainer} initial="hidden" animate="visible">
@@ -122,11 +123,22 @@ export function Hero() {
             </motion.p>
 
             <motion.div variants={fadeUp} className="mt-7 flex flex-wrap items-center gap-3">
-              <button onClick={() => go('projects')} className="btn" data-cursor>
-                View my work <ArrowRight size={18} />
-              </button>
-              <button onClick={() => go('contact')} className="btn-ghost" data-cursor>
-                Get in touch
+              <Magnetic>
+                <button onClick={() => go('projects')} className="btn" data-cursor>
+                  View my work <ArrowRight size={18} />
+                </button>
+              </Magnetic>
+              <Magnetic>
+                <a href={asset('Vikneshwaran-CV.pdf')} download className="btn-ghost" data-cursor>
+                  <Download size={17} /> Download CV
+                </a>
+              </Magnetic>
+              <button
+                onClick={() => go('contact')}
+                className="px-2 text-sm font-medium text-muted underline-offset-4 transition-colors hover:text-brand hover:underline"
+                data-cursor
+              >
+                or get in touch
               </button>
             </motion.div>
 

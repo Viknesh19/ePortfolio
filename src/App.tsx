@@ -5,6 +5,7 @@ import { Background } from './components/layout/Background'
 import { CursorGlow } from './components/layout/CursorGlow'
 import { ScrollProgress } from './components/layout/ScrollProgress'
 import { ScrollToTop } from './components/layout/ScrollToTop'
+import { SmoothScroll } from './components/layout/SmoothScroll'
 import { Navbar } from './components/layout/Navbar'
 import { Footer } from './components/layout/Footer'
 import { Preloader } from './components/layout/Preloader'
@@ -29,6 +30,7 @@ export default function App() {
   return (
     <HashRouter>
       <AnimatePresence>{loading && <Preloader key="preloader" />}</AnimatePresence>
+      <SmoothScroll />
       <Background />
       <CursorGlow />
       <ScrollProgress />
