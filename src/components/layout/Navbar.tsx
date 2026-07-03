@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
 import { navLinks } from '../../data/profile'
@@ -8,6 +9,9 @@ export function Navbar() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState('home')
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const onHome = pathname === '/'
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20)
@@ -17,6 +21,7 @@ export function Navbar() {
   }, [])
 
   useEffect(() => {
+    if (!onHome) return
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
@@ -30,11 +35,16 @@ export function Navbar() {
       if (el) obs.observe(el)
     })
     return () => obs.disconnect()
-  }, [])
+  }, [onHome])
 
   const go = (id: string) => {
     setOpen(false)
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (!onHome) {
+      navigate('/')
+      window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 140)
+    } else {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+    }
   }
 
   return (
@@ -42,7 +52,7 @@ export function Navbar() {
       <nav className="container-x">
         <div
           className={`flex items-center justify-between gap-3 rounded-2xl border px-3 py-2.5 transition-all duration-300 ${
-            scrolled ? 'panel' : 'border-transparent'
+            scrolled || !onHome ? 'panel' : 'border-transparent'
           }`}
         >
           <button onClick={() => go('home')} className="flex items-center gap-2" aria-label="Home - Viknesh">
@@ -60,11 +70,11 @@ export function Navbar() {
                 <button
                   onClick={() => go(l.id)}
                   className={`relative rounded-lg px-3 py-2 text-sm transition-colors ${
-                    active === l.id ? 'text-brand' : 'text-ink/75 hover:text-ink'
+                    onHome && active === l.id ? 'text-brand' : 'text-ink/75 hover:text-ink'
                   }`}
                 >
                   {l.label}
-                  {active === l.id && (
+                  {onHome && active === l.id && (
                     <motion.span
                       layoutId="nav-active"
                       className="absolute inset-x-2 -bottom-0.5 h-0.5 rounded-full"
@@ -106,7 +116,7 @@ export function Navbar() {
                   <button
                     onClick={() => go(l.id)}
                     className={`w-full rounded-xl px-4 py-3 text-left text-[0.95rem] transition-colors ${
-                      active === l.id ? 'text-brand' : 'text-ink hover:text-brand'
+                      onHome && active === l.id ? 'text-brand' : 'text-ink hover:text-brand'
                     }`}
                   >
                     {l.label}

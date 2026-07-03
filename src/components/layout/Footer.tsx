@@ -34,9 +34,13 @@ export function Footer() {
               <s.icon size={18} />
             </a>
           ))}
-          <a href="#home" className="icon-btn" aria-label="Back to top">
+          <button
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="icon-btn"
+            aria-label="Back to top"
+          >
             <ArrowUp size={18} />
-          </a>
+          </button>
         </div>
       </div>
     </footer>
