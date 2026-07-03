@@ -5,6 +5,9 @@ import { asset } from '../../lib/asset'
 import { fadeUp, staggerContainer } from '../../lib/motion'
 import { TypeCycle } from '../ui/TypeCycle'
 import { Counter } from '../ui/Counter'
+import { VantaBackground } from '../layout/VantaBackground'
+
+const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 
 function FloatChip({
   children,
@@ -89,7 +92,8 @@ export function Hero() {
   const reduce = useReducedMotion()
 
   return (
-    <section id="home" className="relative flex min-h-[100svh] items-center pb-14 pt-28">
+    <section id="home" className="relative flex min-h-[100svh] items-center overflow-hidden pb-14 pt-28">
+      <VantaBackground />
       <div className="container-x w-full">
         <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
           <motion.div variants={staggerContainer} initial="hidden" animate="visible">
@@ -118,12 +122,12 @@ export function Hero() {
             </motion.p>
 
             <motion.div variants={fadeUp} className="mt-7 flex flex-wrap items-center gap-3">
-              <a href="#projects" className="btn">
+              <button onClick={() => go('projects')} className="btn" data-cursor>
                 View my work <ArrowRight size={18} />
-              </a>
-              <a href="#contact" className="btn-ghost">
+              </button>
+              <button onClick={() => go('contact')} className="btn-ghost" data-cursor>
                 Get in touch
-              </a>
+              </button>
             </motion.div>
 
             <motion.div variants={fadeUp} className="mt-6 flex flex-wrap items-center gap-2">
