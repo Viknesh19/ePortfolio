@@ -4,29 +4,55 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+    <link rel="manifest" href="/favicon/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050505" />
     <meta
       name="description"
-      content="Vikneshwaran Murugaian - full-stack & mobile developer. Web, Flutter, Python, C#, data visualization, Microsoft Power Platform, OCR, and AI/API engineering."
+      content="Vikneshwaran Murugaian — full-stack & mobile developer. An immersive 3D portfolio: web, Flutter, Python, C#, REST APIs, data visualization, OCR, and Power Platform automation."
     />
     <meta name="author" content="Vikneshwaran Murugaian" />
-    <title>Vikneshwaran Murugaian - Software Engineer</title>
+    <title>Vikneshwaran Murugaian — Full-Stack & Mobile Developer</title>
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Vikneshwaran Murugaian — Full-Stack & Mobile Developer" />
+    <meta
+      property="og:description"
+      content="VK//OS — an immersive 3D developer portfolio. Web, Flutter, Python, C#, APIs, data & automation."
+    />
+    <meta property="og:image" content="/img/propic.png" />
+    <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Vikneshwaran Murugaian",
+        "jobTitle": "Full-Stack & Mobile Developer",
+        "email": "mailto:viknesh1119@gmail.com",
+        "address": { "@type": "PostalAddress", "addressLocality": "Johor Bahru", "addressCountry": "MY" },
+        "sameAs": [
+          "https://github.com/Viknesh19",
+          "https://www.linkedin.com/in/vikneshwaran-murugaian-62281a359/"
+        ]
+      }
+    </script>
 
     <!-- Set theme before first paint to avoid flash -->
     <script>
       (function () {
         try {
           var t = localStorage.getItem('theme');
-          if (t !== 'light' && t !== 'dark') {
-            t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-          }
+          if (t !== 'light' && t !== 'dark') t = 'dark';
           document.documentElement.setAttribute('data-theme', t);
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'dark');

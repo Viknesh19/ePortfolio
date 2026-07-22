@@ -1,81 +1,68 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { bootLines } from '../../data/showcase'
 
-// Archimedean "spiral search" particle loader (math-curve loader).
-const SVG_NS = 'http://www.w3.org/2000/svg'
-const PARTICLES = 80
-const TRAIL_SPAN = 0.28
-const DURATION = 4200
-const TURNS = 4
-const BASE_R = 8
-const AMP_R = 8.5
-const PULSE = 2.4
-
+// VK//OS boot sequence — terminal log + progress core.
 export function Preloader() {
-  const groupRef = useRef<SVGGElement>(null)
   const reduce = useReducedMotion()
+  const [visible, setVisible] = useState(reduce ? bootLines.length : 0)
+  const [pct, setPct] = useState(reduce ? 100 : 0)
 
   useEffect(() => {
     if (reduce) return
-    const group = groupRef.current
-    if (!group) return
-
-    const nodes: SVGCircleElement[] = []
-    for (let i = 0; i < PARTICLES; i++) {
-      const c = document.createElementNS(SVG_NS, 'circle')
-      c.setAttribute('fill', 'currentColor')
-      group.appendChild(c)
-      nodes.push(c)
-    }
-
-    const point = (p: number, detail: number) => {
-      const t = p * Math.PI * 2
-      const angle = t * TURNS
-      const r = BASE_R + (1 - Math.cos(t)) * (AMP_R + detail * PULSE)
-      return { x: 50 + Math.cos(angle) * r, y: 50 + Math.sin(angle) * r }
-    }
-    const norm = (p: number) => ((p % 1) + 1) % 1
-
+    const lineTimer = setInterval(() => {
+      setVisible((v) => (v >= bootLines.length ? v : v + 1))
+    }, 190)
     const start = performance.now()
     let raf = 0
-    const render = (now: number) => {
-      const time = now - start
-      const progress = (time % DURATION) / DURATION
-      const detail = 0.52 + ((Math.sin(((time % 6800) / 6800) * Math.PI * 2 + 0.55) + 1) / 2) * 0.48
-      nodes.forEach((node, i) => {
-        const off = i / (PARTICLES - 1)
-        const pt = point(norm(progress - off * TRAIL_SPAN), detail)
-        const fade = Math.pow(1 - off, 0.56)
-        node.setAttribute('cx', pt.x.toFixed(2))
-        node.setAttribute('cy', pt.y.toFixed(2))
-        node.setAttribute('r', (0.9 + fade * 2.6).toFixed(2))
-        node.setAttribute('opacity', (0.04 + fade * 0.96).toFixed(3))
-      })
-      raf = requestAnimationFrame(render)
+    const tick = (t: number) => {
+      const p = Math.min((t - start) / 1900, 1)
+      setPct(Math.round(p * 100))
+      if (p < 1) raf = requestAnimationFrame(tick)
     }
-    raf = requestAnimationFrame(render)
+    raf = requestAnimationFrame(tick)
     return () => {
+      clearInterval(lineTimer)
       cancelAnimationFrame(raf)
-      nodes.forEach((n) => n.remove())
     }
   }, [reduce])
 
   return (
     <motion.div
-      className="fixed inset-0 z-[100] grid place-items-center"
-      style={{ background: 'hsl(var(--bg))' }}
+      className="fixed inset-0 z-preloader grid place-items-center bg-bg"
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.5, ease: 'easeInOut' }}
+      exit={{ opacity: 0, filter: 'blur(6px)' }}
+      transition={{ duration: 0.6, ease: 'easeInOut' }}
+      aria-label="Loading"
     >
-      <div className="grid place-items-center gap-6 text-brand">
-        <svg viewBox="0 0 100 100" className="h-36 w-36 overflow-visible sm:h-44 sm:w-44" fill="none" aria-hidden>
-          <g ref={groupRef} />
-        </svg>
-        <div className="text-center">
-          <div className="font-display text-lg font-semibold text-ink">Viknesh</div>
-          <div className="mt-1 font-mono text-[0.7rem] uppercase tracking-[0.28em] text-muted">
-            Loading portfolio
+      <div className="w-[min(30rem,88vw)]">
+        <div className="hud-frame holo-panel p-5 sm:p-7">
+          <div className="flex items-center justify-between">
+            <span className="font-display text-sm font-semibold tracking-[0.2em] text-ink">
+              VK<span className="text-brand">//</span>OS
+            </span>
+            <span className="font-mono text-[0.7rem] text-brand text-glow">{pct}%</span>
+          </div>
+
+          <div className="mt-4 h-[3px] overflow-hidden rounded-full bg-surface/10">
+            <div
+              className="h-full rounded-full transition-[width] duration-150 ease-linear"
+              style={{
+                width: `${pct}%`,
+                background: 'linear-gradient(90deg, hsl(var(--brand)), hsl(var(--accent)))',
+                boxShadow: '0 0 12px hsl(var(--brand) / 0.7)',
+              }}
+            />
+          </div>
+
+          <div className="mt-5 min-h-[10.5rem] font-mono text-[0.72rem] leading-relaxed text-muted sm:text-[0.78rem]">
+            {bootLines.slice(0, visible).map((line, i) => (
+              <div key={i} className={i >= bootLines.length - 2 ? 'text-brand' : undefined}>
+                <span className="mr-2 text-line/60">&gt;</span>
+                {line}
+              </div>
+            ))}
+            <span className="ml-4 inline-block animate-blink text-brand">_</span>
           </div>
         </div>
       </div>

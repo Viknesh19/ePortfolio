@@ -1,11 +1,31 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { ArrowUpRight } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowUpRight, Github, Award } from 'lucide-react'
 import { projects, type Project } from '../../data/profile'
 import { asset } from '../../lib/asset'
-import { fadeUp, staggerContainer, viewportOnce } from '../../lib/motion'
 import { SectionHeading } from '../ui/SectionHeading'
+import { Reveal } from '../ui/Reveal'
+import { TiltCard } from '../ui/TiltCard'
+
+type Filter = { id: string; label: string; match: (p: Project) => boolean }
+
+const FILTERS: Filter[] = [
+  { id: 'all', label: 'ALL', match: () => true },
+  { id: 'mobile', label: 'MOBILE', match: (p) => /flutter|mobile/i.test(p.tags.join(' ') + p.category) },
+  {
+    id: 'web',
+    label: 'WEB',
+    match: (p) => /html|css|php|javascript|canvas|web/i.test(p.tags.join(' ') + p.category),
+  },
+  { id: 'data', label: 'DATA', match: (p) => /python|pandas|data/i.test(p.tags.join(' ') + p.category) },
+  {
+    id: 'automation',
+    label: 'AUTOMATION',
+    match: (p) => /power|ocr|automation|c#|\.net/i.test(p.tags.join(' ') + p.category),
+  },
+  { id: 'ai', label: 'AI', match: (p) => /ai|chatbot|ocr|llm/i.test(p.tags.join(' ') + p.description) },
+]
 
 function CardMedia({ p }: { p: Project }) {
   if (p.image) {
@@ -15,11 +35,12 @@ function CardMedia({ p }: { p: Project }) {
           src={asset(p.image)}
           alt={p.title}
           loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
+        <div className="scanlines pointer-events-none absolute inset-0 opacity-40" />
         <div
           className="absolute inset-0"
-          style={{ background: 'linear-gradient(180deg, transparent 55%, hsl(var(--bg) / 0.7))' }}
+          style={{ background: 'linear-gradient(180deg, transparent 50%, hsl(var(--bg) / 0.82))' }}
         />
       </div>
     )
@@ -27,121 +48,134 @@ function CardMedia({ p }: { p: Project }) {
   const Icon = p.icon!
   return (
     <div
-      className="grid aspect-[16/10] place-items-center overflow-hidden"
+      className="relative grid aspect-[16/10] place-items-center overflow-hidden"
       style={{
         background:
-          'radial-gradient(circle at 30% 20%, hsl(var(--brand) / 0.2), transparent 60%), linear-gradient(135deg, hsl(var(--surface) / 0.06), hsl(var(--surface) / 0.02))',
+          'radial-gradient(circle at 50% 40%, hsl(var(--brand) / 0.16), transparent 70%), hsl(var(--bg-2))',
       }}
     >
-      <Icon size={62} className="text-brand/70 transition-transform duration-500 group-hover:scale-110" strokeWidth={1.4} />
+      <Icon size={44} className="text-brand text-glow" />
+      <div className="scanlines pointer-events-none absolute inset-0 opacity-40" />
     </div>
   )
 }
 
-function ProjectCard({ p }: { p: Project }) {
-  return (
-    <motion.div
-      variants={fadeUp}
-      whileHover={{ y: -6 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-      className={p.featured ? 'md:col-span-2' : ''}
-    >
-      <Link
-        to={`/projects/${p.id}`}
-        data-cursor
-        className="panel group block h-full overflow-hidden"
-        aria-label={`Open case study: ${p.title}`}
-      >
-        <div className={p.featured ? 'grid md:grid-cols-2' : ''}>
-          <CardMedia p={p} />
-          <div className="p-5 sm:p-6">
-            <div className="flex items-center gap-2 text-xs">
-              <span className="font-mono text-accent">{p.category}</span>
-              <span className="text-muted">/ {p.year}</span>
-            </div>
-            <h3 className="mt-2 font-display text-lg font-semibold text-ink transition-colors group-hover:text-brand">
-              {p.title}
-            </h3>
-            <p className="mt-2 line-clamp-2 text-sm text-muted">{p.description}</p>
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              {p.tags.slice(0, 4).map((t) => (
-                <span key={t} className="tag">
-                  {t}
-                </span>
-              ))}
-            </div>
-            <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand">
-              View case study{' '}
-              <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </span>
-          </div>
-        </div>
-      </Link>
-    </motion.div>
-  )
-}
-
-const FILTERS = ['All', 'Web', 'Mobile', 'Data', 'AI & Automation'] as const
-type Filter = (typeof FILTERS)[number]
-const TOPICS: Record<string, Filter[]> = {
-  cartip: ['Mobile', 'AI & Automation'],
-  ocr: ['AI & Automation'],
-  'power-platform': ['AI & Automation'],
-  'data-viz': ['Data'],
-  'auto-label': ['AI & Automation'],
-  'pne-systems': ['Web'],
-  lily: ['Web'],
-  leadership: [],
-}
-
 export function Projects() {
-  const [filter, setFilter] = useState<Filter>('All')
-  const shown = useMemo(
-    () => (filter === 'All' ? projects : projects.filter((p) => TOPICS[p.id]?.includes(filter))),
-    [filter],
-  )
+  const [filter, setFilter] = useState('all')
+  const list = useMemo(() => {
+    const f = FILTERS.find((x) => x.id === filter) ?? FILTERS[0]
+    return projects.filter(f.match)
+  }, [filter])
+
   return (
-    <section id="projects" className="scroll-mt-24 py-20 sm:py-28">
+    <section id="projects" className="section-pad relative z-content scroll-mt-20">
       <div className="container-x">
         <SectionHeading
-          kicker="// projects"
-          center
+          module="03"
+          code="MISSION ARCHIVE"
           title={
             <>
-              Selected <span className="text-gradient">work</span>
+              Deployed <span className="text-brand text-glow">missions</span>
             </>
           }
-          subtitle="A mix of shipped apps, automations, and data work. Open any card for the full case study."
+          subtitle="Selected projects across mobile, web, data, and automation — each one shipped, demoed, or in production."
         />
 
-        <div className="mt-8 flex flex-wrap justify-center gap-2">
+        {/* filters */}
+        <Reveal delay={0.05} className="mt-8 flex flex-wrap gap-2">
           {FILTERS.map((f) => (
             <button
-              key={f}
-              onClick={() => setFilter(f)}
-              data-cursor
-              className={`rounded-full border px-4 py-2 text-sm transition-colors ${
-                filter === f
-                  ? 'border-transparent bg-brand text-[hsl(220_45%_7%)]'
-                  : 'border-line/15 text-muted hover:text-ink'
+              key={f.id}
+              onClick={() => setFilter(f.id)}
+              className={`rounded-full border px-4 py-1.5 font-mono text-[0.68rem] tracking-[0.14em] transition-all duration-300 ${
+                filter === f.id
+                  ? 'border-brand bg-brand/15 text-brand shadow-glow'
+                  : 'border-line/25 text-muted hover:border-brand/40 hover:text-ink'
               }`}
+              aria-pressed={filter === f.id}
             >
-              {f}
+              {f.label}
             </button>
           ))}
-        </div>
+          <span className="ml-auto hidden items-center font-mono text-[0.65rem] text-muted/60 sm:flex">
+            {list.length} / {projects.length} records
+          </span>
+        </Reveal>
 
-        <motion.div
-          key={filter}
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
-          className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3"
-        >
-          {shown.map((p) => (
-            <ProjectCard key={p.id} p={p} />
-          ))}
+        <motion.div layout className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <AnimatePresence mode="popLayout">
+            {list.map((p) => (
+              <motion.article
+                layout
+                key={p.id}
+                initial={{ opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.94 }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className={p.featured ? 'sm:col-span-2 lg:col-span-2' : ''}
+              >
+                <TiltCard className="group h-full">
+                  <div className="holo-panel flex h-full flex-col overflow-hidden transition-shadow duration-300 group-hover:shadow-glow">
+                    <Link to={`/projects/${p.id}`} className="block" aria-label={`${p.title} — details`}>
+                      <CardMedia p={p} />
+                    </Link>
+
+                    <div className="flex flex-1 flex-col p-5">
+                      <div className="flex items-center justify-between gap-3 font-mono text-[0.62rem] tracking-[0.16em] text-muted/80">
+                        <span className="text-brand">{p.category.toUpperCase()}</span>
+                        <span>{p.year}</span>
+                      </div>
+
+                      <h3 className="mt-2.5 font-display text-[1.05rem] font-semibold leading-snug text-ink">
+                        <Link to={`/projects/${p.id}`} className="transition-colors hover:text-brand">
+                          {p.title}
+                        </Link>
+                      </h3>
+
+                      <p className="mt-2 line-clamp-3 text-[0.85rem] leading-relaxed text-muted">
+                        {p.description}
+                      </p>
+
+                      {p.impact && p.featured && (
+                        <p className="mt-3 flex items-start gap-2 text-[0.8rem] text-ink/85">
+                          <Award size={14} className="mt-0.5 shrink-0 text-accent" />
+                          {p.impact}
+                        </p>
+                      )}
+
+                      <div className="mt-4 flex flex-wrap gap-1.5">
+                        {p.tags.slice(0, 4).map((t) => (
+                          <span key={t} className="chip !px-2.5 !py-1 !text-[0.62rem]">
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="mt-auto flex items-center gap-3 pt-5">
+                        <Link
+                          to={`/projects/${p.id}`}
+                          className="inline-flex items-center gap-1.5 font-mono text-[0.7rem] tracking-[0.1em] text-brand transition-all hover:gap-2.5"
+                        >
+                          OPEN FILE <ArrowUpRight size={13} />
+                        </Link>
+                        {p.links?.github && (
+                          <a
+                            href={p.links.github}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="ml-auto text-muted transition-colors hover:text-ink"
+                            aria-label={`${p.title} on GitHub`}
+                          >
+                            <Github size={16} />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </TiltCard>
+              </motion.article>
+            ))}
+          </AnimatePresence>
         </motion.div>
       </div>
     </section>

@@ -1,45 +1,53 @@
-# ePortfolio - Vikneshwaran Murugaian
+# VK//OS — Portfolio of Vikneshwaran Murugaian
 
-A modern, single-page developer portfolio built with **React + TypeScript + Vite**, styled with **Tailwind CSS**, and animated with **Framer Motion**. Dark/light theme, scroll-reveal motion, an animated math-curve preloader, and an interactive projects gallery.
+An immersive 3D developer portfolio framed as a **holographic operating system**: a terminal-style
+boot preloader, one persistent WebGL world (reactor core, starfield, neon grid) that the camera
+travels through as you scroll, HUD glass panels for content, a Ctrl+K command palette, and a
+custom cursor. Built with **React + TypeScript + Vite**, **Three.js / React Three Fiber**,
+**Framer Motion**, **Lenis**, and **Tailwind CSS**.
 
-> This is v2 - a full re-platform. The original static HTML/CSS/JS site is archived in [`/legacy`](./legacy).
+> v2.5 — full immersive redesign. The original static site is archived in [`/legacy`](./legacy).
 
 ## Highlights
 
-- **Framer Motion** throughout - hero stagger entrance, scroll reveals, animated counters, typewriter roles, project modal, animated nav indicator.
-- **Spiral "math-curve" preloader** - an Archimedean-spiral particle loader on first paint.
-- **Light / dark theme** - remembers your choice, respects system preference, no flash on load.
-- **Single-page sections** - Hero, About, Skills, Experience, Projects, Education, Contact.
-- **Responsive + accessible** - keyboard-friendly, reduced-motion aware, semantic markup.
-- **Flexible deploy** - one build works on GitHub Pages (subpath), Vercel, Netlify, or a custom domain.
+- **Persistent 3D world** — a single lazy-loaded R3F canvas behind everything; scroll progress
+  (via a zero-re-render `scrollBus`) drives camera orbit, palette shifts per section, fog, and a
+  portal effect at the contact section. Particle counts adapt to device size.
+- **VK//OS concept** — boot-sequence preloader, "MODULE nn // CODE" section grammar, command
+  palette (Ctrl+K), custom crosshair cursor, scroll HUD readout, Konami-code overdrive easter egg.
+- **Interactive sections** — skills constellation (orbital node graph), filterable holographic
+  project cards with 3D tilt, alternating runtime-log timeline, animated REST pipeline + SQL
+  terminal, typing code editor with a hand-rolled syntax highlighter, 3D phone mockup.
+- **Dark native / light "blueprint" theme** — persisted, no flash on load.
+- **Responsive** — mobile-first (phone / tablet / desktop); reduced-motion fallbacks throughout;
+  cursor and heavy effects disable on touch devices.
 
 ## Tech Stack
 
-- React 18 + TypeScript
-- Vite 5 (build tool)
-- Tailwind CSS 3 (design system via CSS variables)
-- Framer Motion 11 (animation)
-- lucide-react (icons)
+React 18 · TypeScript · Vite · Tailwind CSS 3 · Three.js + @react-three/fiber ·
+Framer Motion 11 · Lenis · lucide-react
 
 ## Project Structure
 
 ```text
 .
-├─ index.html              # Vite entry + no-flash theme script
-├─ public/                 # static assets (img/, favicon/)
+├─ index.html                  # entry, fonts (Chakra Petch/Sora/JetBrains Mono), SEO, theme script
+├─ public/                     # img/, favicon/, Vikneshwaran-CV.pdf
 ├─ src/
-│  ├─ main.tsx             # React entry
-│  ├─ App.tsx              # composition (preloader + sections)
-│  ├─ index.css            # Tailwind + theme tokens + component classes
-│  ├─ data/profile.ts      # ALL content (edit this to update the site)
-│  ├─ hooks/useTheme.ts    # theme state + persistence
-│  ├─ lib/                 # motion presets, asset() base-path helper
+│  ├─ App.tsx                  # composition: scene, layers, routes, easter egg
+│  ├─ index.css                # theme tokens (HSL channels) + HUD material classes
+│  ├─ data/profile.ts          # ALL personal content (edit this to update the site)
+│  ├─ data/showcase.ts         # code samples, endpoints, SQL demo, boot lines
+│  ├─ lib/                     # scrollBus (DOM→3D bridge), motion presets, asset(), boot flag
+│  ├─ hooks/useTheme.ts        # theme state + module-level toggle
 │  └─ components/
-│     ├─ layout/           # Navbar, Footer, Background, ScrollProgress, ThemeToggle, Preloader
-│     ├─ sections/         # Hero, About, Skills, Experience, Projects, Education, Contact
-│     └─ ui/               # Reveal, Section, SectionHeading, Counter, TypeCycle, SkillBar
-├─ legacy/                 # the previous static site (kept for reference)
-└─ .github/workflows/      # GitHub Pages deploy
+│     ├─ three/                # Scene (canvas + camera rig), objects (starfield, grid, core…)
+│     ├─ layout/               # Preloader, Navbar, CommandPalette, Cursor, ScrollProgress, Footer…
+│     ├─ sections/             # Hero, About, Skills, Projects, Experience, Systems, CodeLab,
+│     │                        # Mobile, Education, Contact, Marquee
+│     └─ ui/                   # Reveal, TiltCard, CodeBlock, TypeCycle, Counter, Magnetic…
+├─ legacy/                     # previous static site
+└─ .github/workflows/          # GitHub Pages deploy
 ```
 
 ## Getting Started
@@ -54,27 +62,30 @@ npm run typecheck
 
 ## Editing Content
 
-Almost everything lives in **`src/data/profile.ts`** - profile, roles, stats, skills, experience,
-projects, and education. Update that file and the UI follows. Images go in `public/img/`.
+Everything personal lives in **`src/data/profile.ts`** (profile, roles, stats, skills,
+experience, projects, education) and **`src/data/showcase.ts`** (code samples, API endpoints,
+SQL demo). Update those files and the UI follows. Images go in `public/img/`.
+
+## Keyboard & Secrets
+
+- `Ctrl+K` / `⌘K` — command palette (navigate, links, theme, CV)
+- `↑↑↓↓←→←→BA` — overdrive mode
 
 ## Deployment
 
 ### GitHub Pages (configured)
-1. Push to `main`.
-2. In the repo: **Settings -> Pages -> Build and deployment -> Source: GitHub Actions**.
-3. The workflow in `.github/workflows/deploy.yml` builds with `VITE_BASE=/ePortfolio/` and publishes.
-   Site: `https://viknesh19.github.io/ePortfolio/`.
+Push to `main`; the workflow builds with `VITE_BASE=/ePortfolio/` and publishes to
+`https://viknesh19.github.io/ePortfolio/`.
 
-### Vercel / Netlify (later, or with a custom domain)
-Import the repo - framework preset **Vite**, build `npm run build`, output `dist`.
-Leave `VITE_BASE` unset so the base is `/` (correct for a domain root).
+### Vercel / Netlify
+Import the repo — framework preset **Vite**, build `npm run build`, output `dist`.
+Leave `VITE_BASE` unset so the base is `/`.
 
 ## Notes
 
-- The base path is controlled by the `VITE_BASE` env var (see `vite.config.ts`), so the same
-  codebase deploys to a subpath or a root domain without edits.
-- The contact form opens the visitor's email client via `mailto:` - no backend required.
-- 3D-style visuals use CSS + Framer Motion (no heavy WebGL dependency), keeping the bundle light.
+- The Three.js chunk is code-split and lazy-loaded (`SceneLazy`), so first paint stays fast.
+- The contact form opens the visitor's email client via `mailto:` — no backend required.
+- `prefers-reduced-motion` switches the scene to a static frame and disables all loops.
 
 ---
 
