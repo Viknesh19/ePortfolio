@@ -31,9 +31,9 @@ export function TypeCycle({ words }: { words: string[] }) {
 
   return (
     <span className="font-mono">
-      <span className="text-gradient font-medium">{text}</span>
-      <span className="ml-0.5 inline-block w-[1px] animate-pulse bg-brand align-middle text-brand">
-        |
+      <span className="font-medium text-brand text-glow">{text}</span>
+      <span className="ml-1 inline-block animate-blink text-brand" aria-hidden>
+        _
       </span>
     </span>
   )

@@ -417,12 +417,25 @@ export const education: EducationItem[] = [
   },
 ]
 
+// Primary nav (desktop dock). The command palette lists every section.
 export const navLinks = [
-  { id: 'home', label: 'Home' },
-  { id: 'about', label: 'About' },
+  { id: 'about', label: 'Identity' },
   { id: 'skills', label: 'Skills' },
-  { id: 'work', label: 'Experience' },
   { id: 'projects', label: 'Projects' },
-  { id: 'education', label: 'Education' },
+  { id: 'timeline', label: 'Timeline' },
+  { id: 'systems', label: 'Systems' },
   { id: 'contact', label: 'Contact' },
+]
+
+export const allSections = [
+  { id: 'home', label: 'Home' },
+  { id: 'about', label: 'Identity' },
+  { id: 'skills', label: 'Skill Matrix' },
+  { id: 'projects', label: 'Mission Archive' },
+  { id: 'timeline', label: 'Runtime Log' },
+  { id: 'systems', label: 'Data & API Ops' },
+  { id: 'codelab', label: 'Code Lab' },
+  { id: 'mobile', label: 'Mobile Deck' },
+  { id: 'education', label: 'Training Records' },
+  { id: 'contact', label: 'Comm Portal' },
 ]

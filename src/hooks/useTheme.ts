@@ -2,26 +2,32 @@ import { useCallback, useEffect, useState } from 'react'
 
 export type Theme = 'light' | 'dark'
 
-const getInitial = (): Theme => {
-  const attr = document.documentElement.getAttribute('data-theme')
-  return attr === 'light' ? 'light' : 'dark'
+const read = (): Theme =>
+  document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'
+
+/** Module-level toggle so any component (navbar, palette) can flip the theme
+ *  without owning state — the source of truth is the html attribute. */
+export function toggleTheme() {
+  const next: Theme = read() === 'dark' ? 'light' : 'dark'
+  document.documentElement.setAttribute('data-theme', next)
+  try {
+    localStorage.setItem('theme', next)
+  } catch {
+    /* private mode - ignore */
+  }
 }
 
+/** Subscribe to the current theme (kept in sync via MutationObserver). */
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(getInitial)
+  const [theme, setTheme] = useState<Theme>(read)
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
-    try {
-      localStorage.setItem('theme', theme)
-    } catch {
-      /* private mode - ignore */
-    }
-  }, [theme])
-
-  const toggle = useCallback(() => {
-    setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
+    const obs = new MutationObserver(() => setTheme(read()))
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => obs.disconnect()
   }, [])
+
+  const toggle = useCallback(() => toggleTheme(), [])
 
   return { theme, toggle }
 }
