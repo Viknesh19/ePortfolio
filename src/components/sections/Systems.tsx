@@ -40,7 +40,7 @@ export function Systems() {
 
         <div className="mt-12 grid gap-6 lg:grid-cols-2">
           {/* API network */}
-          <Reveal>
+          <Reveal className="min-w-0">
             <article className="hud-frame holo-panel flex h-full flex-col p-6 sm:p-7">
               <h3 className="font-display text-base font-semibold text-ink">REST pipeline</h3>
               <p className="mt-1 text-[0.82rem] text-muted">
@@ -99,7 +99,7 @@ export function Systems() {
           </Reveal>
 
           {/* SQL terminal */}
-          <Reveal delay={0.08}>
+          <Reveal className="min-w-0" delay={0.08}>
             <article className="hud-frame holo-panel flex h-full flex-col overflow-hidden">
               <header className="flex items-center gap-2 border-b border-line/10 px-5 py-3">
                 <span className="h-2.5 w-2.5 rounded-full bg-hot/70" />

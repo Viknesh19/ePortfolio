@@ -62,20 +62,26 @@ export function About() {
             </figure>
           </Reveal>
 
-          <div>
+          {/* copy-scrim fades the 3D world behind the copy so lines never cut through letters */}
+          <div className="copy-scrim text-halo">
             <Reveal delay={0.05}>
-              <div className="space-y-4 text-[0.95rem] leading-relaxed sm:text-base">
-                {about.paragraphs.map((p) => (
-                  <p key={p.slice(0, 24)}>{p}</p>
+              <div className="max-w-[46ch] space-y-5 text-base/[1.7] md:text-[1.0625rem]/[1.7]">
+                {about.paragraphs.map((p, i) => (
+                  <p key={p.slice(0, 24)} className={i === 0 ? 'text-ink/90' : 'text-ink/80'}>
+                    {p}
+                  </p>
                 ))}
               </div>
             </Reveal>
 
             <Reveal delay={0.1}>
-              <ul className="mt-7 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+              <ul className="mt-8 grid gap-x-6 gap-y-3 sm:grid-cols-2">
                 {about.highlights.map((h) => (
-                  <li key={h} className="flex items-center gap-2.5 text-sm text-ink/85">
-                    <CircleCheck size={15} className="shrink-0 text-brand" />
+                  <li
+                    key={h}
+                    className="flex items-start gap-2.5 text-[0.9375rem]/[1.5] font-medium text-ink/90 lg:text-sm/[1.5] xl:text-[0.9375rem]/[1.5]"
+                  >
+                    <CircleCheck size={16} className="mt-[0.2em] shrink-0 text-brand" />
                     {h}
                   </li>
                 ))}
@@ -89,7 +95,7 @@ export function About() {
                     <div className="font-display text-2xl font-bold text-brand text-glow sm:text-3xl">
                       <Counter value={s.value} suffix={s.suffix} />
                     </div>
-                    <div className="mt-1.5 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-muted">
+                    <div className="mt-1.5 font-mono text-[0.65rem] uppercase tracking-[0.12em] text-muted">
                       {s.label}
                     </div>
                   </div>

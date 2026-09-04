@@ -38,7 +38,7 @@ export function Skills() {
   const group = skillGroups[active]
 
   return (
-    <section id="skills" className="section-pad relative z-content scroll-mt-20">
+    <section id="skills" className="section-pad relative z-content scroll-mt-20 overflow-x-clip">
       <div className="container-x">
         <SectionHeading
           module="02"
