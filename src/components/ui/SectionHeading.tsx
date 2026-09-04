@@ -37,7 +37,7 @@ export function SectionHeading({ module: mod, code, title, subtitle, center }: P
         {title}
       </h2>
       {subtitle && (
-        <p className={`mt-4 text-[0.95rem] leading-relaxed text-muted ${center ? 'mx-auto' : ''}`}>
+        <p className={`text-halo mt-4 text-[0.95rem] leading-relaxed text-ink/80 ${center ? 'mx-auto' : ''}`}>
           {subtitle}
         </p>
       )}
