@@ -45,26 +45,30 @@ export function Hero() {
           &#47;&#47; HI, I&apos;M
         </motion.p>
 
-        <motion.h1
-          {...enter(0.22)}
-          className="mx-auto mt-3 max-w-5xl text-[clamp(2.4rem,8vw,5.5rem)] font-bold uppercase leading-[1.02] tracking-[-0.01em]"
-        >
-          Vikneshwaran
-          <br />
-          <span className="text-outline">Murugaian</span>
-        </motion.h1>
+        {/* copy-scrim fades the reactor behind the name block — the wireframe was
+            cutting straight through the outlined type and the tagline */}
+        <div className="copy-scrim text-halo [--scrim-y:3rem]">
+          <motion.h1
+            {...enter(0.22)}
+            className="mx-auto mt-3 max-w-5xl text-[clamp(2.4rem,8vw,5.5rem)] font-bold uppercase leading-[1.02] tracking-[-0.01em]"
+          >
+            Vikneshwaran
+            <br />
+            <span className="text-outline">Murugaian</span>
+          </motion.h1>
 
-        <motion.p
-          {...enter(0.36)}
-          className="mx-auto mt-6 max-w-xl text-base text-muted sm:text-lg"
-        >
-          IT graduate &amp; full-stack software developer — {profile.location}.
-        </motion.p>
+          <motion.p
+            {...enter(0.36)}
+            className="mx-auto mt-6 max-w-xl text-base text-ink/85 sm:text-lg"
+          >
+            IT graduate &amp; full-stack software developer — {profile.location}.
+          </motion.p>
 
-        <motion.div {...enter(0.46)} className="mt-4 min-h-[1.8rem] text-sm sm:text-base">
-          <span className="font-mono text-muted/70">&gt; </span>
-          <TypeCycle words={profile.roles} />
-        </motion.div>
+          <motion.div {...enter(0.46)} className="mt-4 min-h-[1.8rem] text-sm sm:text-base">
+            <span className="font-mono text-muted/70">&gt; </span>
+            <TypeCycle words={profile.roles} />
+          </motion.div>
+        </div>
 
         <motion.div
           {...enter(0.6)}

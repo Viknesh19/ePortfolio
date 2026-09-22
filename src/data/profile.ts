@@ -418,12 +418,17 @@ export const education: EducationItem[] = [
 ]
 
 // Primary nav (desktop dock). The command palette lists every section.
+// Desktop bar. `wide` links only appear once there is room for them (xl+);
+// below that the burger menu still lists every section from `allSections`.
 export const navLinks = [
   { id: 'about', label: 'Identity' },
   { id: 'skills', label: 'Skills' },
   { id: 'projects', label: 'Projects' },
   { id: 'timeline', label: 'Timeline' },
   { id: 'systems', label: 'Systems' },
+  { id: 'codelab', label: 'Code Lab', wide: true },
+  { id: 'mobile', label: 'Mobile', wide: true },
+  { id: 'education', label: 'Education', wide: true },
   { id: 'contact', label: 'Contact' },
 ]
 
