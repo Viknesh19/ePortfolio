@@ -44,7 +44,7 @@ export function Mobile() {
                   <div className="absolute left-1/2 top-3.5 z-10 h-1.5 w-16 -translate-x-1/2 rounded-full bg-bg" />
                   <div className="relative aspect-[9/19] overflow-hidden rounded-[1.7rem]">
                     <img
-                      src={asset('img/projects/cartip.png')}
+                      src={asset('img/projects/cartip-phone.webp')}
                       alt="CarTip Flutter app — virtual car customizer and maintenance tracker"
                       className="h-full w-full object-cover object-top"
                       loading="lazy"
@@ -68,21 +68,25 @@ export function Mobile() {
 
           {/* copy + features */}
           <div>
-            <Reveal>
-              <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-lg border border-brand/40 bg-brand/10 text-brand">
-                  <Smartphone size={18} />
-                </span>
-                <h3 className="font-display text-xl font-semibold text-ink">
-                  CarTip — capstone flagship
-                </h3>
-              </div>
-              <p className="mt-4 text-[0.95rem] leading-relaxed text-muted">
-                My final-year project: a virtual car customizer and maintenance tracker with an
-                integrated AI chatbot. Designed the UX, built the Flutter frontend, wired Firebase
-                auth and data, and integrated the LLM API.
-              </p>
-            </Reveal>
+            {/* the feature panels below carry their own surface; only this intro block
+                sits bare on the 3D world, so it gets the scrim + halo */}
+            <div className="copy-scrim text-halo">
+              <Reveal>
+                <div className="flex items-center gap-3">
+                  <span className="grid h-10 w-10 place-items-center rounded-lg border border-brand/40 bg-brand/10 text-brand">
+                    <Smartphone size={18} />
+                  </span>
+                  <h3 className="font-display text-xl font-semibold text-ink">
+                    CarTip — capstone flagship
+                  </h3>
+                </div>
+                <p className="mt-4 max-w-[46ch] text-[0.95rem] leading-relaxed text-ink/80">
+                  My final-year project: a virtual car customizer and maintenance tracker with an
+                  integrated AI chatbot. Designed the UX, built the Flutter frontend, wired Firebase
+                  auth and data, and integrated the LLM API.
+                </p>
+              </Reveal>
+            </div>
 
             <div className="mt-7 space-y-4">
               {FEATURES.map((f, i) => (

@@ -82,15 +82,20 @@ export function Projects() {
         />
 
         {/* filters */}
-        <Reveal delay={0.05} className="mt-8 flex flex-wrap gap-2">
+        {/* one scrollable row on phones — wrapping six low-contrast chips over the
+            3D world made them near-invisible and ragged */}
+        <Reveal
+          delay={0.05}
+          className="-mx-5 mt-8 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        >
           {FILTERS.map((f) => (
             <button
               key={f.id}
               onClick={() => setFilter(f.id)}
-              className={`rounded-full border px-4 py-1.5 font-mono text-[0.68rem] tracking-[0.14em] transition-all duration-300 ${
+              className={`shrink-0 rounded-full border px-4 py-1.5 font-mono text-[0.68rem] tracking-[0.14em] backdrop-blur transition-all duration-300 ${
                 filter === f.id
                   ? 'border-brand bg-brand/15 text-brand shadow-glow'
-                  : 'border-line/25 text-muted hover:border-brand/40 hover:text-ink'
+                  : 'border-line/25 bg-bg-2/80 text-ink/70 hover:border-brand/40 hover:text-ink'
               }`}
               aria-pressed={filter === f.id}
             >

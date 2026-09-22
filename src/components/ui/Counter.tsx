@@ -5,7 +5,9 @@ type Props = { value: number; suffix?: string; duration?: number }
 
 export function Counter({ value, suffix = '', duration = 1.4 }: Props) {
   const ref = useRef<HTMLSpanElement>(null)
-  const inView = useInView(ref, { once: true, margin: '-20%' })
+  // vertical-only margin: a bare '-20%' also shrinks the root horizontally, which
+  // left the last stat in a row outside the observer and stuck on 0
+  const inView = useInView(ref, { once: true, margin: '-20% 0px' })
   const reduce = useReducedMotion()
   const [n, setN] = useState(0)
 

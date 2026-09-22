@@ -91,7 +91,7 @@ export function Navbar() {
 
           <ul className="hidden items-center gap-1 lg:flex">
             {navLinks.map((l) => (
-              <li key={l.id}>
+              <li key={l.id} className={l.wide ? 'hidden xl:block' : undefined}>
                 <button
                   onClick={() => go(l.id)}
                   className={`relative rounded-lg px-3 py-2 font-display text-[0.8rem] font-medium uppercase tracking-[0.08em] transition-colors ${
