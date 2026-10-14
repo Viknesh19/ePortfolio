@@ -25,7 +25,7 @@ export function About() {
             <figure className="hud-frame holo-panel relative overflow-hidden">
               <div className="relative aspect-[4/5] overflow-hidden">
                 <img
-                  src={asset('img/profile_pic.png')}
+                  src={asset('img/profile_pic.webp')}
                   alt="Portrait of Vikneshwaran Murugaian"
                   className="h-full w-full object-cover object-top"
                   loading="lazy"

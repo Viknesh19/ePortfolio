@@ -6,7 +6,6 @@ name: Deploy to GitHub Pages
       - main
   workflow_dispatch:
 
-    null # Allow the GITHUB_TOKEN to deploy to Pages
 permissions:
   contents: read
   pages: write

@@ -24,7 +24,7 @@ export function Footer() {
           <p className="mt-2 font-mono text-[0.72rem] text-muted">
             © {year} {profile.name} — React · Three.js · Framer Motion
           </p>
-          <p className="mt-1 font-mono text-[0.65rem] text-muted/50">
+          <p className="mt-1 font-mono text-[0.7rem] text-muted/80">
             tip: press <span className="kbd">Ctrl</span>+<span className="kbd">K</span> · the old
             codes still work ↑↑↓↓←→←→BA
           </p>

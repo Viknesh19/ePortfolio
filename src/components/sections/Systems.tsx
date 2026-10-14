@@ -71,7 +71,7 @@ export function Systems() {
                 initial="hidden"
                 whileInView="visible"
                 viewport={viewportOnce}
-                className="mt-8 space-y-2 font-mono text-[0.72rem]"
+                className="mt-8 space-y-2 font-mono text-[0.78rem]"
               >
                 {endpoints.map((e) => (
                   <motion.li
@@ -80,14 +80,14 @@ export function Systems() {
                     className="flex items-center gap-3 rounded-lg border border-line/10 bg-surface/5 px-3 py-2.5 transition-colors hover:border-brand/30"
                   >
                     <span
-                      className={`w-14 shrink-0 rounded border px-1.5 py-0.5 text-center text-[0.6rem] font-semibold ${METHOD_COLOR[e.method]}`}
+                      className={`w-12 shrink-0 rounded border px-1 py-0.5 text-center text-[0.6rem] font-semibold sm:w-14 ${METHOD_COLOR[e.method]}`}
                     >
                       {e.method}
                     </span>
-                    <span className="truncate text-ink/85">{e.path}</span>
-                    {e.auth && <Lock size={11} className="shrink-0 text-muted/60" />}
+                    <span className="min-w-0 text-ink/85 [overflow-wrap:anywhere]">{e.path}</span>
+                    {e.auth && <Lock size={11} className="hidden shrink-0 text-muted/60 sm:block" />}
                     <span className="ml-auto shrink-0 text-brand">{e.status}</span>
-                    <span className="w-14 shrink-0 text-right text-muted/70">{e.ms}ms</span>
+                    <span className="hidden w-14 shrink-0 text-right text-muted/70 sm:block">{e.ms}ms</span>
                   </motion.li>
                 ))}
               </motion.ul>
@@ -110,7 +110,7 @@ export function Systems() {
                 </span>
               </header>
 
-              <div className="flex-1 p-5 font-mono text-[0.72rem] leading-relaxed sm:text-[0.76rem]">
+              <div className="flex-1 p-5 font-mono text-[0.78rem] leading-relaxed">
                 <p className="text-muted/70">
                   <span className="text-brand">mysql&gt;</span>{' '}
                   <span className="text-ink/90">

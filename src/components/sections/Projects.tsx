@@ -92,7 +92,7 @@ export function Projects() {
             <button
               key={f.id}
               onClick={() => setFilter(f.id)}
-              className={`shrink-0 rounded-full border px-4 py-1.5 font-mono text-[0.68rem] tracking-[0.14em] backdrop-blur transition-all duration-300 ${
+              className={`min-h-11 shrink-0 rounded-full border px-4 py-1.5 font-mono text-[0.68rem] tracking-[0.14em] backdrop-blur transition-all duration-300 sm:min-h-0 ${
                 filter === f.id
                   ? 'border-brand bg-brand/15 text-brand shadow-glow'
                   : 'border-line/25 bg-bg-2/80 text-ink/70 hover:border-brand/40 hover:text-ink'
@@ -159,7 +159,7 @@ export function Projects() {
                       <div className="mt-auto flex items-center gap-3 pt-5">
                         <Link
                           to={`/projects/${p.id}`}
-                          className="inline-flex items-center gap-1.5 font-mono text-[0.7rem] tracking-[0.1em] text-brand transition-all hover:gap-2.5"
+                          className="inline-flex min-h-11 items-center gap-1.5 font-mono text-[0.7rem] tracking-[0.1em] text-brand transition-[gap] hover:gap-2.5 sm:min-h-0"
                         >
                           OPEN FILE <ArrowUpRight size={13} />
                         </Link>

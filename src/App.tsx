@@ -14,7 +14,7 @@ import { Preloader } from './components/layout/Preloader'
 import { Home } from './pages/Home'
 import { ProjectDetail } from './pages/ProjectDetail'
 import { scrollBus, bindPointer } from './lib/scrollBus'
-import { boot } from './lib/boot'
+import { boot, BOOT_MS, markBooted } from './lib/boot'
 
 const KONAMI = [
   'ArrowUp',
@@ -88,6 +88,25 @@ function OverdriveToast() {
   )
 }
 
+// First tab stop: lets keyboard and screen-reader users bypass the nav (HashRouter owns `#`,
+// so this focuses <main> directly instead of relying on a fragment link).
+function SkipLink() {
+  return (
+    <a
+      href="#main"
+      onClick={(e) => {
+        e.preventDefault()
+        const main = document.getElementById('main')
+        main?.focus()
+        main?.scrollIntoView()
+      }}
+      className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-preloader focus:rounded-lg focus:border focus:border-brand/60 focus:bg-bg focus:px-4 focus:py-2 focus:font-mono focus:text-sm focus:text-ink"
+    >
+      Skip to content
+    </a>
+  )
+}
+
 export default function App() {
   const [loading, setLoading] = useState(!boot.done)
   useKonamiOverdrive()
@@ -95,9 +114,9 @@ export default function App() {
   useEffect(() => {
     if (!loading) return
     const t = setTimeout(() => {
-      boot.done = true
+      markBooted()
       setLoading(false)
-    }, 2350)
+    }, BOOT_MS)
     return () => clearTimeout(t)
   }, [loading])
 
@@ -112,6 +131,7 @@ export default function App() {
 
   return (
     <HashRouter>
+      <SkipLink />
       <AnimatePresence>{loading && <Preloader key="preloader" />}</AnimatePresence>
 
       {/* the persistent 3D world + atmosphere */}

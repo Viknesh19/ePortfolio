@@ -2,7 +2,7 @@ import { motion } from 'framer-motion'
 import { ArrowRight, FileDown, MessageSquare, ChevronDown } from 'lucide-react'
 import { profile } from '../../data/profile'
 import { asset } from '../../lib/asset'
-import { boot } from '../../lib/boot'
+import { boot, BOOT_MS } from '../../lib/boot'
 import { easeOutExpo } from '../../lib/motion'
 import { TypeCycle } from '../ui/TypeCycle'
 import { Magnetic } from '../ui/Magnetic'
@@ -17,7 +17,7 @@ const go = (id: string) => {
 
 export function Hero() {
   // wait for the boot sequence only on first load
-  const base = boot.done ? 0.1 : 2.0
+  const base = boot.done ? 0.1 : BOOT_MS / 1000 - 0.25
 
   const enter = (d: number) => ({
     initial: { opacity: 0, y: 18, filter: 'blur(10px)' },
@@ -99,7 +99,7 @@ export function Hero() {
         transition={{ delay: base + 1.2, duration: 0.8 }}
         onClick={() => go('about')}
         className="absolute bottom-7 left-1/2 z-content -translate-x-1/2 text-muted/70 transition-colors hover:text-brand"
-        aria-label="Scroll to explore"
+        aria-label="Scroll to enter"
       >
         <span className="block font-mono text-[0.6rem] tracking-[0.35em]">SCROLL TO ENTER</span>
         <motion.span

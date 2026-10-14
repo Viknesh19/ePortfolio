@@ -8,7 +8,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "cv": "node scripts/cv/build.mjs",
+    "shots": "node scripts/shots.cjs",
+    "img:webp": "node scripts/webp.cjs"
   },
   "dependencies": {
     "@react-three/fiber": "^8.18.0",

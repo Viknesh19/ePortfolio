@@ -12,7 +12,7 @@ import {
   SunMoon,
   Zap,
 } from 'lucide-react'
-import { allSections, profile } from '../../data/profile'
+import { allSections, cvVariants, profile } from '../../data/profile'
 import { toggleTheme } from '../../hooks/useTheme'
 import { scrollBus } from '../../lib/scrollBus'
 import { asset } from '../../lib/asset'
@@ -67,18 +67,18 @@ export function CommandPalette() {
         icon: Compass,
         run: () => goSection(s.id),
       })),
-      {
-        id: 'cv',
-        label: 'Download CV',
+      ...cvVariants.map((v) => ({
+        id: `cv-${v.id}`,
+        label: `Download CV · ${v.label}`,
         hint: 'PDF',
         icon: FileDown,
         run: () => {
           const a = document.createElement('a')
-          a.href = asset('Vikneshwaran-CV.pdf')
+          a.href = asset(v.file)
           a.download = ''
           a.click()
         },
-      },
+      })),
       {
         id: 'github',
         label: 'Open GitHub',
@@ -153,8 +153,16 @@ export function CommandPalette() {
     }
   }, [close])
 
+  // hand focus back to whatever opened the palette when it closes
+  const returnFocus = useRef<HTMLElement | null>(null)
   useEffect(() => {
-    if (open) window.setTimeout(() => inputRef.current?.focus(), 30)
+    if (open) {
+      returnFocus.current = document.activeElement as HTMLElement | null
+      window.setTimeout(() => inputRef.current?.focus(), 30)
+    } else {
+      returnFocus.current?.focus()
+      returnFocus.current = null
+    }
     // freeze the page behind the modal (Lenis owns page scrolling)
     const lenis = window.__lenis
     if (open) lenis?.stop()

@@ -64,7 +64,28 @@ npm run typecheck
 
 Everything personal lives in **`src/data/profile.ts`** (profile, roles, stats, skills,
 experience, projects, education) and **`src/data/showcase.ts`** (code samples, API endpoints,
-SQL demo). Update those files and the UI follows. Images go in `public/img/`.
+SQL demo). Update those files and the UI follows. Images go in `public/img/` as WebP sized for
+their slot (`npm run img:webp` re-encodes new PNG/JPG files with the installed Chrome).
+
+## Resume PDFs
+
+The downloadable CVs are generated, not hand-made. Edit `scripts/cv/data.mjs` (one base plus
+`dev` / `it` / `data` overlays) and run:
+
+```bash
+npm run cv              # all three -> public/cv/, dev copy -> public/Vikneshwaran-CV.pdf
+npm run cv -- data      # one variant
+PHOTO=1 npm run cv      # include the portrait
+```
+
+The build fails if a variant spills past its page budget (one page; IT may use two).
+
+## Visual check
+
+```bash
+npm run build && npm run shots          # phone / tablet / desktop screenshots of every section -> shots/
+THEME=light REDUCED=1 npm run shots     # blueprint theme, prefers-reduced-motion
+```
 
 ## Keyboard & Secrets
 

@@ -14,7 +14,7 @@ import { Contact } from '../components/sections/Contact'
 // travels toward inside the persistent 3D world.
 export function Home() {
   return (
-    <main>
+    <main id="main" tabIndex={-1} className="outline-none">
       <Hero />
       <Marquee />
       <About />

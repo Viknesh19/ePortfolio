@@ -107,7 +107,7 @@ export function CodeBlock({ code, lang, speed = 240 }: Props) {
   const done = chars >= code.length
 
   return (
-    <pre className="overflow-x-auto p-4 font-mono text-[0.74rem] leading-[1.65] text-ink/90 sm:p-5 sm:text-[0.8rem]">
+    <pre className="overflow-x-auto p-4 font-mono text-[0.78rem] leading-[1.65] text-ink/90 sm:p-5 sm:text-[0.8rem]">
       <code>
         {lines.map((line, i) => (
           <div key={i} className="flex">

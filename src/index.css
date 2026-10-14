@@ -273,8 +273,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.4rem;
-    height: 2.4rem;
+    width: 2.75rem; /* 44px touch target */
+    height: 2.75rem;
     border-radius: 0.6rem;
     border: 1px solid hsl(var(--line) / var(--line-a));
     background: hsl(var(--surface) / var(--surface-a));

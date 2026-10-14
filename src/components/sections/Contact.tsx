@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { MapPin, Send, CheckCircle2, Clock } from 'lucide-react'
-import { profile } from '../../data/profile'
+import { cvVariants, profile } from '../../data/profile'
+import { asset } from '../../lib/asset'
 import { Reveal } from '../ui/Reveal'
 import { SectionHeading } from '../ui/SectionHeading'
 import { Magnetic } from '../ui/Magnetic'
@@ -147,6 +148,20 @@ export function Contact() {
                 >
                   {profile.email}
                 </a>
+                <p className="mt-4 font-mono text-[0.62rem] tracking-[0.2em] text-muted">CV BY ROLE</p>
+                <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+                  {cvVariants.map((v) => (
+                    <li key={v.id}>
+                      <a
+                        href={asset(v.file)}
+                        download
+                        className="inline-flex min-h-11 items-center text-[0.85rem] font-medium text-ink/90 transition-colors hover:text-brand sm:min-h-0"
+                      >
+                        {v.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
               <div className="holo-panel p-5">

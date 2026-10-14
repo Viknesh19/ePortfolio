@@ -33,7 +33,7 @@ export function ProjectDetail() {
   const Icon = p.icon
 
   return (
-    <main className="relative z-content pt-24 sm:pt-28">
+    <main id="main" tabIndex={-1} className="relative z-content pt-24 outline-none sm:pt-28">
       {/* Hero */}
       <div className="container-x">
         <button

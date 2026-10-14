@@ -124,13 +124,13 @@ export const mobileScreens = [
     title: 'CarTip',
     subtitle: '3D customizer · maintenance · AI chat',
     tech: 'Flutter + Firebase',
-    image: 'img/projects/cartip.png',
+    image: 'img/projects/cartip.webp',
   },
   {
     title: 'Service Log',
     subtitle: 'Reminders & service history',
     tech: 'Flutter local notifications',
-    image: 'img/projects/cartip.png',
+    image: 'img/projects/cartip.webp',
   },
 ]
 

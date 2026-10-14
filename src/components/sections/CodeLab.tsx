@@ -37,7 +37,7 @@ export function CodeLab() {
                   <button
                     key={s.id}
                     onClick={() => setTab(i)}
-                    className={`whitespace-nowrap rounded-t-lg border-x border-t px-3.5 py-2 font-mono text-[0.65rem] tracking-[0.08em] transition-colors ${
+                    className={`whitespace-nowrap rounded-t-lg border-x border-t px-3.5 py-3 font-mono text-[0.68rem] tracking-[0.08em] transition-colors sm:py-2 ${
                       i === tab
                         ? 'border-line/20 bg-surface/10 text-brand'
                         : 'border-transparent text-muted hover:text-ink'

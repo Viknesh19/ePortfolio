@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { bootLines } from '../../data/showcase'
+import { BOOT_MS } from '../../lib/boot'
 
 // VK//OS boot sequence — terminal log + progress core.
 export function Preloader() {
@@ -12,11 +13,11 @@ export function Preloader() {
     if (reduce) return
     const lineTimer = setInterval(() => {
       setVisible((v) => (v >= bootLines.length ? v : v + 1))
-    }, 190)
+    }, Math.floor((BOOT_MS - 250) / bootLines.length))
     const start = performance.now()
     let raf = 0
     const tick = (t: number) => {
-      const p = Math.min((t - start) / 1900, 1)
+      const p = Math.min((t - start) / (BOOT_MS - 200), 1)
       setPct(Math.round(p * 100))
       if (p < 1) raf = requestAnimationFrame(tick)
     }

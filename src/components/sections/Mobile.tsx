@@ -61,7 +61,7 @@ export function Mobile() {
                 </div>
               </TiltCard>
             </motion.div>
-            <p className="mt-5 text-center font-mono text-[0.62rem] tracking-[0.2em] text-muted/70">
+            <p className="mt-5 text-center font-mono text-[0.68rem] tracking-[0.2em] text-muted/80">
               CARTIP — FLUTTER · FIREBASE · AI
             </p>
           </Reveal>
