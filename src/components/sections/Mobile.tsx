@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom'
 import { ArrowUpRight } from 'lucide-react'
-import { asset } from '../../lib/asset'
+import { Screen } from '../ui/Screen'
 import { SectionHeading } from '../ui/SectionHeading'
 import { TiltCard } from '../ui/TiltCard'
 
 const FEATURES = [
   { title: '3D customizer', text: 'Preview vehicle mods in an interactive 3D view.' },
-  { title: 'Service reminders', text: 'Local notifications for upcoming maintenance.' },
+  { title: 'Service reminders', text: 'Firebase notifications for upcoming maintenance.' },
   { title: 'AI chatbot', text: 'LLM-powered assistant for vehicle questions.' },
 ]
 
@@ -27,6 +27,17 @@ export function Mobile() {
             designed the UX, built the Flutter app, used Supabase for data and Firebase for auth and notifications, and
             integrated the LLM API. It won a silver medal at ICE-CInno 2024.
           </p>
+          <p className="text-halo mt-6 max-w-prose text-ink/80">
+            Since then I have built{' '}
+            <Link to="/projects/yumearc" className="link">
+              YumeArc
+            </Link>{' '}
+            with Ionic and React, and{' '}
+            <Link to="/projects/ustime" className="link">
+              UsTime
+            </Link>{' '}
+            with Flutter and Firebase.
+          </p>
           <Link to="/projects/cartip" className="btn mt-8">
             Open CarTip <ArrowUpRight size={20} />
           </Link>
@@ -35,16 +46,12 @@ export function Mobile() {
         {/* the scanned car drives through the phone */}
         <div className="persp flex justify-center lg:col-span-6 lg:col-start-7">
           <TiltCard max={10} className="w-64">
-            <div className="glass overflow-hidden !rounded-[2.5rem] p-2">
-              <img
-                src={asset('img/projects/cartip-phone.webp')}
-                alt="CarTip home screen: the car customizer, maintenance tracker and AI chat assistant"
-                width={410}
-                height={866}
-                loading="lazy"
-                className="aspect-[9/19] w-full rounded-[2rem] object-cover object-top"
-              />
-            </div>
+            <Screen
+              id="cartip"
+              n={1}
+              phone
+              alt="CarTip home screen: a car with its health score, next service and road tax dates"
+            />
           </TiltCard>
         </div>
       </div>

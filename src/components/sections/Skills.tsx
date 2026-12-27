@@ -86,10 +86,7 @@ export function Skills() {
                             <span key={id}>
                               {k > 0 && (k === g.proof.length - 1 ? ' and ' : ', ')}
                               {project ? (
-                                <Link
-                                  to={`/projects/${id}`}
-                                  className="font-medium text-ink underline decoration-brand decoration-2 underline-offset-4 hover:text-brand"
-                                >
+                                <Link to={`/projects/${id}`} className="link">
                                   {project.name}
                                 </Link>
                               ) : (

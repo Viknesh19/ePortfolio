@@ -115,7 +115,7 @@ const constellation: Shape = (r) => {
   return [x, y, z, 0]
 }
 
-/* 3 projects: a rack of eight screens, one per project */
+/* 3 projects: a rack of eight screens */
 const screens: Shape = (r) => {
   const k = floor(r() * 8)
   const part = r()

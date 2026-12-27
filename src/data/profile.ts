@@ -46,6 +46,8 @@ export type Project = {
   highlights: string[]
   impact?: string
   links?: { github?: string; live?: string }
+  /** real screens, filled with sample data: public/img/screens/<id>-<n>.webp, in this order */
+  screens?: { alt: string; phone?: boolean }[]
   featured?: boolean
 }
 export type EducationItem = {
@@ -93,8 +95,8 @@ export const cvVariants = [
 ]
 
 export const stats: Stat[] = [
-  { value: 8, suffix: '+', label: 'Projects delivered' },
-  { value: 6, suffix: '', label: 'Languages coded' },
+  { value: 13, suffix: '', label: 'Projects built' },
+  { value: 7, suffix: '', label: 'Languages coded' },
   { value: 1, suffix: '', label: 'Silver medal (ICE-CInno)' },
   { value: 3, suffix: '', label: 'Languages spoken' },
 ]
@@ -102,7 +104,7 @@ export const stats: Stat[] = [
 export const about = {
   paragraphs: [
     'I am an Information Technology graduate and a hands-on developer who enjoys owning a product across the whole stack - designing the interface, wiring the backend and APIs, and shipping it to web or mobile.',
-    'My work spans web and Flutter apps, Python and C# backends, REST API design and integration, data visualization, OCR document processing, and Microsoft Power Platform automation. I like turning messy, manual workflows into clean, reliable software.',
+    'My work spans web, Flutter and Ionic apps, Python and C# backends, REST API design and integration, data visualization, OCR document processing, and Microsoft Power Platform automation. I like turning messy, manual workflows into clean, reliable software.',
   ],
   highlights: [
     'Web & mobile - end to end',
@@ -119,7 +121,7 @@ export const skillGroups: SkillGroup[] = [
     title: 'Frontend',
     icon: Code2,
     blurb: 'Responsive, accessible interfaces with modern tooling.',
-    proof: ['this portfolio', 'pne-systems', 'lily'],
+    proof: ['this portfolio', 'quoteflow', 'battle-chess', 'pne-systems', 'lily'],
     skills: [
       { name: 'HTML, CSS & JavaScript', level: 90 },
       { name: 'React & Tailwind', level: 80 },
@@ -131,7 +133,7 @@ export const skillGroups: SkillGroup[] = [
     title: 'Backend & APIs',
     icon: Server,
     blurb: 'Building and integrating REST APIs and data layers.',
-    proof: ['ocr', 'auto-label'],
+    proof: ['quoteflow', 'ocr', 'auto-label'],
     skills: [
       { name: 'Python & Flask', level: 85 },
       { name: 'REST API design', level: 85 },
@@ -143,7 +145,7 @@ export const skillGroups: SkillGroup[] = [
     title: 'Mobile',
     icon: Smartphone,
     blurb: 'Cross-platform apps with clean user journeys.',
-    proof: ['cartip'],
+    proof: ['cartip', 'yumearc', 'ustime'],
     skills: [
       { name: 'Flutter & Dart', level: 82 },
       { name: 'Ionic', level: 70 },
@@ -179,7 +181,7 @@ export const skillGroups: SkillGroup[] = [
     title: 'AI, OCR & Automation',
     icon: ScanText,
     blurb: 'OCR pipelines, LLM APIs, and scripted automation.',
-    proof: ['ocr', 'cartip'],
+    proof: ['ocr', 'cartip', 'trading-bot'],
     skills: [
       { name: 'OCR pipelines', level: 80 },
       { name: 'AI chatbots / LLM APIs', level: 78 },
@@ -192,13 +194,18 @@ export const skillGroups: SkillGroup[] = [
 export const toolbelt: string[] = [
   'Python',
   'JavaScript',
+  'TypeScript',
   'C#',
   'Java',
   'C / C++',
   'Dart',
   'Flutter',
+  'Ionic',
+  'Next.js',
+  'Three.js',
   'Flask',
   'SQL',
+  'PostgreSQL',
   'Pandas',
   'Power Automate',
   'Power Apps',
@@ -263,7 +270,7 @@ export const experience: ExperienceItem[] = [
 export const projects: Project[] = [
   {
     id: 'cartip',
-    title: 'CarTip - Virtual Car Customizer & Maintenance Tracker',
+    title: 'CarTip: Virtual Car Customizer & Maintenance Tracker',
     name: 'CarTip',
     category: 'Final Year Project',
     year: '2024 - 2025',
@@ -274,12 +281,62 @@ export const projects: Project[] = [
     tags: ['Flutter', '3D Preview', 'AI Chatbot', 'Supabase', 'Firebase'],
     highlights: [
       '3D vehicle preview flow for exploring customization options.',
-      'Maintenance tracker for service records and reminders.',
+      'Maintenance tracker for service records, with reminders sent through Firebase.',
       'AI chatbot for vehicle and app support questions.',
     ],
     impact: 'Silver Medal at ICE-CInno 2024 with a ready-to-demo capstone prototype.',
     links: { github: 'https://github.com/Viknesh19' },
+    screens: [
+      { alt: 'CarTip home: a car with its health score, next service and road tax dates', phone: true },
+      { alt: 'Paint Studio: a 3D car with a choice of colours and finishes', phone: true },
+      { alt: 'Garage: the service book, with the state of the oil, transmission and brake pads', phone: true },
+    ],
     featured: true,
+  },
+  {
+    id: 'quoteflow',
+    title: 'QuoteFlow MY: Quotation & Project Billing',
+    name: 'QuoteFlow MY',
+    category: 'Full-Stack Web',
+    year: '2026',
+    role: 'Full-Stack Developer',
+    description:
+      'A web app for pricing and running software projects in Malaysia. A scope becomes a costed estimate, then a PDF quotation the client can accept online, then the project, its change requests and its invoices.',
+    tags: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'Tailwind CSS'],
+    highlights: [
+      'Pricing engine that works out a minimum safe, a recommended and a premium price, and records the reason for every step.',
+      'Client portal behind a private link, with quotations, change requests and what is left to pay.',
+      'Money is kept in whole sen, so totals never drift from rounding.',
+    ],
+    impact: '1,415 automated tests and 63 browser checks, from the pricing rules to the client portal.',
+    screens: [
+      {
+        alt: 'Internal estimate: a recommended price of RM 71,000, the minimum safe price, the margin, the risk score and the checks it passed',
+      },
+      { alt: 'Client portal: the agreed value of a project, its change requests and the balance to pay', phone: true },
+    ],
+  },
+  {
+    id: 'yumearc',
+    title: 'YumeArc: Anime & Manga Tracker',
+    name: 'YumeArc',
+    category: 'Mobile App',
+    year: '2025 - 2026',
+    role: 'Designer & Developer',
+    description:
+      'An Ionic React app, first called Otaku Tracker, that keeps anime, movies, manga and manhwa in one library on the device, with progress, airing dates and a 3D map of everything in it.',
+    tags: ['Ionic', 'React', 'TypeScript', 'Capacitor', 'Three.js'],
+    highlights: [
+      'Story Universe: the library as a 3D map, with current titles near the centre and finished ones joined into a constellation.',
+      'Search through AniList, with Kitsu as the backup when it does not answer.',
+      'Episode reminders, viewing insights and a backup file you can restore from.',
+    ],
+    impact: 'One codebase for web and phone: it runs in the browser today, with Capacitor in place for Android and iOS.',
+    screens: [
+      { alt: 'YumeArc home: progress rings, the title being watched and its next episode', phone: true },
+      { alt: 'Story Universe: every title in the library as a card or a star on a 3D map', phone: true },
+      { alt: 'Insights: episodes watched, finish rate, average rating and a chart of genres', phone: true },
+    ],
   },
   {
     id: 'ocr',
@@ -300,40 +357,26 @@ export const projects: Project[] = [
     impact: 'Cut manual data entry by turning documents into structured, queryable data.',
   },
   {
-    id: 'power-platform',
-    title: 'Power Platform Automation Suite',
-    name: 'Power Platform suite',
-    category: 'Microsoft Power Platform',
-    year: '2024',
-    role: 'Low-code Developer',
-    icon: Workflow,
+    id: 'battle-chess',
+    title: 'Battle Chess: 3D Chess with Animated Captures',
+    name: 'Battle Chess',
+    category: 'Web Game',
+    year: '2026',
+    role: 'Designer & Developer',
     description:
-      'Automations built with Power Automate and Power Apps to replace manual, repetitive business workflows with reliable, trackable processes.',
-    tags: ['Power Automate', 'Power Apps', 'SharePoint'],
+      'A browser chess game where every capture plays out as a short fight. Play the computer, or a friend on the same screen, on a 3D board you can turn.',
+    tags: ['React', 'TypeScript', 'Three.js', 'PixiJS', 'Zustand'],
     highlights: [
-      'Automated approvals, notifications, and data sync flows.',
-      'Custom Power Apps forms wired to SharePoint data.',
-      'Reduced manual handling and human error in daily tasks.',
+      'Full rules, including castling, en passant, promotion, checkmate and draws.',
+      'A built-in computer opponent with five levels, which hands over to Stockfish when that is installed.',
+      'Four themes that change the board and the menus, even in the middle of a game.',
     ],
-    impact: 'Freed up time by automating routine, error-prone workflows.',
-  },
-  {
-    id: 'data-viz',
-    title: 'Data Analysis & Visualization',
-    name: 'Data analysis',
-    category: 'Data',
-    year: '2025',
-    role: 'Data Analyst',
-    description:
-      'Exploratory data analysis in Python that cleans and merges datasets, then builds clear dashboards and visual stories to surface trends for decision-makers.',
-    image: 'img/projects/dashboard.webp',
-    tags: ['Python', 'Pandas', 'Matplotlib', 'Seaborn'],
-    highlights: [
-      'Cleaned and merged datasets for consistent metrics.',
-      'Built dashboards highlighting trends and anomalies.',
-      'Delivered concise insight summaries for quick decisions.',
+    impact: 'The rules are kept apart from the graphics, so the board went from flat to full 3D without changing them.',
+    screens: [
+      { alt: 'The board in the Sci-Fi theme, with a knight selected and its possible moves marked' },
+      { alt: 'A capture: the taken piece breaks into glowing particles' },
+      { alt: 'The menu: opponent, theme and sound' },
     ],
-    impact: 'Helped prioritize high-impact initiatives from surfaced trends.',
   },
   {
     id: 'auto-label',
@@ -354,6 +397,81 @@ export const projects: Project[] = [
     impact: 'Improved labeling accuracy and reduced manual double-checks.',
   },
   {
+    id: 'power-platform',
+    title: 'Power Platform Automation Suite',
+    name: 'Power Platform suite',
+    category: 'Microsoft Power Platform',
+    year: '2024',
+    role: 'Low-code Developer',
+    icon: Workflow,
+    description:
+      'Automations built with Power Automate and Power Apps to replace manual, repetitive business workflows with reliable, trackable processes.',
+    tags: ['Power Automate', 'Power Apps', 'SharePoint'],
+    highlights: [
+      'Automated approvals, notifications, and data sync flows.',
+      'Custom Power Apps forms wired to SharePoint data.',
+      'Reduced manual handling and human error in daily tasks.',
+    ],
+    impact: 'Freed up time by automating routine, error-prone workflows.',
+  },
+  {
+    id: 'ustime',
+    title: 'UsTime: Private App for Couples',
+    name: 'UsTime',
+    category: 'Mobile App',
+    year: '2026',
+    role: 'Mobile Developer',
+    description:
+      'A Flutter app where two people share moods, dates, photos and letters in one private space.',
+    tags: ['Flutter', 'Dart', 'Firebase', 'Firestore'],
+    highlights: [
+      'Sealed letters that open on a chosen date. The server enforces the date, not only the app.',
+      'Shared calendar with countdowns and reminders for the dates that matter.',
+      'Photo memories that can be turned into a PDF storybook.',
+    ],
+    impact: '44 tests on its security rules check that only the couple can read their data, and that a sealed letter stays sealed.',
+    screens: [
+      { alt: "UsTime home: your partner's mood, your own, and the next date to look forward to", phone: true },
+      { alt: 'Shared memories as a photo grid, grouped by month', phone: true },
+      { alt: 'Letters: one ready to open and two locked until a set date', phone: true },
+    ],
+  },
+  {
+    id: 'trading-bot',
+    title: 'Paper-Trading Bot for US Stocks & Futures',
+    name: 'Trading bot',
+    category: 'Automation',
+    year: '2026',
+    role: 'Developer',
+    description:
+      'A Python bot that watches US stocks, ETFs and futures on moomoo, scores them against a fixed set of rules, sends Telegram alerts and places orders on a simulated account. It cannot touch real money.',
+    tags: ['Python', 'moomoo API', 'Telegram API', 'SQLite'],
+    highlights: [
+      'Every order is written to a journal first and checked against the broker, so a crash or a timeout does not send it twice.',
+      'Stale, missing or invalid prices stop new trades and raise an alert.',
+      'Offline backtester with fees and slippage that compares each result with simply buying and holding.',
+    ],
+    impact: 'Tested offline against a stand-in broker, including restarts, partial fills and rejected orders.',
+  },
+  {
+    id: 'data-viz',
+    title: 'Data Analysis & Visualization',
+    name: 'Data analysis',
+    category: 'Data',
+    year: '2025',
+    role: 'Data Analyst',
+    description:
+      'Exploratory data analysis in Python that cleans and merges datasets, then builds clear dashboards and visual stories to surface trends for decision-makers.',
+    image: 'img/projects/dashboard.webp',
+    tags: ['Python', 'Pandas', 'Matplotlib', 'Seaborn'],
+    highlights: [
+      'Cleaned and merged datasets for consistent metrics.',
+      'Built dashboards highlighting trends and anomalies.',
+      'Delivered concise insight summaries for quick decisions.',
+    ],
+    impact: 'Helped prioritize high-impact initiatives from surfaced trends.',
+  },
+  {
     id: 'pne-systems',
     title: 'PNE Internal Web Systems',
     name: 'PNE web systems',
@@ -372,8 +490,31 @@ export const projects: Project[] = [
     impact: 'Reduced repeat helpdesk questions and improved documentation clarity.',
   },
   {
+    id: 'otoko',
+    title: 'Otoko Tracker: Anime & Comics Journal',
+    name: 'Otoko Tracker',
+    category: 'Web App',
+    year: '2025 - 2026',
+    role: 'Designer & Developer',
+    description:
+      'A light web app for tracking anime, movies, manga and manhwa. Everything stays in the browser, with no account on a server.',
+    tags: ['JavaScript', 'HTML', 'CSS', 'GraphQL'],
+    highlights: [
+      'Live search and title details from the AniList GraphQL API.',
+      'Progress sliders, status tags and filters for every saved title.',
+      'Dark and light themes, on phone and desktop.',
+    ],
+    impact: 'Plain ES modules, with no framework, build step or server code to maintain.',
+    screens: [
+      { alt: 'Otoko Tracker home: counts of active and complete titles, with the latest covers' },
+      { alt: 'The library: each title with its status and a progress slider' },
+      { alt: 'A title page with its cover, tags and progress' },
+    ],
+    links: { github: 'https://github.com/Viknesh19/otoko-tracker' },
+  },
+  {
     id: 'lily',
-    title: "Lily's Adventure - Web Game",
+    title: "Lily's Adventure: Web Game",
     name: "Lily's Adventure",
     category: 'Interactive',
     year: '2024',

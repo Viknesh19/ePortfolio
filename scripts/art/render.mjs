@@ -13,7 +13,11 @@ import { chromium } from '@playwright/test'
 
 const here = dirname(fileURLToPath(import.meta.url))
 // order = SCENE number in scenes.glsl
-const IDS = ['cartip', 'ocr', 'power-platform', 'data-viz', 'auto-label', 'pne-systems', 'lily', 'leadership']
+// prettier-ignore
+const IDS = [
+  'cartip', 'ocr', 'power-platform', 'data-viz', 'auto-label', 'pne-systems', 'lily', 'leadership',
+  'quoteflow', 'yumearc', 'otoko', 'battle-chess', 'trading-bot', 'ustime',
+]
 
 const args = process.argv.slice(2)
 const draft = args.includes('--draft')
