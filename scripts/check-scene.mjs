@@ -1,7 +1,8 @@
-// Checks the data the 3D scene is built from: npm run check:scene
+// Checks the data the 3D scene is built from, and that every project has its pictures: npm run check:scene
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { buildShapes, COLUMNS, SHAPES } from '../src/components/three/shapes.ts'
+import { projects, skillGroups } from '../src/data/profile.ts'
 import { chapterAt } from '../src/lib/scrollBus.ts'
 
 // one shape per section, in the same order
@@ -30,4 +31,13 @@ for (let y = 0, last = 0; y < 5000; y += 10) {
   last = c
 }
 
-console.log(`${SHAPES.length} shapes, scroll positions: ok`)
+// projects: the two layers of the render, every real screen that is described, and no dead skill links
+const ids = projects.map((p) => p.id)
+assert.equal(new Set(ids).size, ids.length, 'project ids must be unique')
+for (const p of projects) {
+  const files = [`art/${p.id}`, `art/${p.id}-light`, ...(p.screens ?? []).map((_, i) => `screens/${p.id}-${i + 1}`)]
+  for (const f of files) assert.ok(existsSync(new URL(`../public/img/${f}.webp`, import.meta.url)), `missing public/img/${f}.webp`)
+}
+for (const id of skillGroups.flatMap((g) => g.proof)) assert.ok(ids.includes(id) || id.includes(' '), `no project "${id}"`)
+
+console.log(`${SHAPES.length} shapes, scroll positions, ${ids.length} projects with their pictures: ok`)

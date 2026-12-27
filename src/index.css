@@ -248,6 +248,11 @@
     background: hsl(var(--brand) / 0.86);
   }
 
+  /* a link inside a sentence */
+  .link {
+    @apply font-medium text-ink underline decoration-brand decoration-2 underline-offset-4 hover:text-brand;
+  }
+
   .icon-btn {
     display: inline-flex;
     align-items: center;

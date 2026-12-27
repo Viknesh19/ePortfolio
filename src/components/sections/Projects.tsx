@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import { projects, type Project } from '../../data/profile'
 import { easeOutExpo } from '../../lib/motion'
 import { Art } from '../ui/Art'
@@ -13,11 +13,11 @@ type Filter = { id: string; label: string; match: (p: Project) => boolean }
 
 const FILTERS: Filter[] = [
   { id: 'all', label: 'All', match: () => true },
-  { id: 'mobile', label: 'Mobile', match: (p) => /flutter|mobile/i.test(p.tags.join(' ') + p.category) },
+  { id: 'mobile', label: 'Mobile', match: (p) => /flutter|ionic|mobile/i.test(p.tags.join(' ') + p.category) },
   {
     id: 'web',
     label: 'Web',
-    match: (p) => /html|css|php|javascript|canvas|web/i.test(p.tags.join(' ') + p.category),
+    match: (p) => /html|css|php|javascript|canvas|react|web/i.test(p.tags.join(' ') + p.category),
   },
   { id: 'data', label: 'Data', match: (p) => /python|pandas|data/i.test(p.tags.join(' ') + p.category) },
   {
@@ -37,6 +37,12 @@ const span = (i: number, n: number) => {
   if (n % 2 && i >= n - 3) return i === n - 1 ? 'md:col-span-12 lg:col-span-4' : 'md:col-span-6 lg:col-span-4'
   return [WIDE, NARROW, NARROW, WIDE][i % 4]
 }
+
+/** Cards under the featured one before "Show more": three full rows. */
+const FIRST = 6
+const rank = (id?: string) => projects.findIndex((p) => p.id === id)
+/** Stays true once the later cards have been needed, so coming back from a project finds its card. */
+let expanded = false
 
 type CardProps = { p: Project; morph: boolean; onOpen: () => void }
 
@@ -93,23 +99,35 @@ export function Projects() {
   const [filter, setFilter] = useState('all')
   // the picture that travels: the card being opened, or the one we are coming back to
   const [opened, setOpened] = useState<string | undefined>(useLocation().state?.from)
+  const [all, setAll] = useState(() => (expanded ||= rank(opened) > FIRST))
+  const grid = useRef<HTMLUListElement>(null)
   const card = (p: Project) => ({
     p,
     morph: p.id === opened,
     // in the DOM before the browser takes its picture of the page
-    onOpen: () => flushSync(() => setOpened(p.id)),
+    onOpen: () => {
+      expanded ||= rank(p.id) > FIRST
+      flushSync(() => setOpened(p.id))
+    },
   })
   const { feature, list } = useMemo(() => {
     const found = projects.filter(FILTERS.find((f) => f.id === filter)!.match)
     return { feature: found.find((p) => p.featured), list: found.filter((p) => !p.featured) }
   }, [filter])
+  const shown = filter === 'all' && !all ? list.slice(0, FIRST) : list
+
+  const showAll = () => {
+    flushSync(() => setAll((expanded = true)))
+    // the button is gone: carry on from the first new card
+    grid.current?.querySelectorAll('a')[FIRST]?.focus({ preventScroll: true })
+  }
 
   return (
     <section id="projects" className="chapter">
       <div className="container-x">
         <SectionHeading title="Deployed missions">
-          Selected projects across mobile, web, data and automation. Each one was shipped, demoed or put into
-          production.
+          Web, mobile, data and automation: work I did for others, my award-winning final-year project, and apps I
+          build for myself.
         </SectionHeading>
 
         <div
@@ -140,13 +158,18 @@ export function Projects() {
             className="mt-12"
           >
             {feature && <Feature {...card(feature)} />}
-            <ul className="mt-16 grid gap-x-8 gap-y-16 md:grid-cols-12">
-              {list.map((p, i) => (
-                <li key={p.id} className={span(i, list.length)}>
+            <ul ref={grid} className="mt-16 grid gap-x-8 gap-y-16 md:grid-cols-12">
+              {shown.map((p, i) => (
+                <li key={p.id} className={span(i, shown.length)}>
                   <Card {...card(p)} />
                 </li>
               ))}
             </ul>
+            {shown.length < list.length && (
+              <button onClick={showAll} className="btn mx-auto mt-16 !flex">
+                Show {list.length - shown.length} more <ArrowDown size={20} />
+              </button>
+            )}
           </motion.div>
         </AnimatePresence>
       </div>

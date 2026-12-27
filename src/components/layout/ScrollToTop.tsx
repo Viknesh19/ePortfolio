@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { measureSections } from './SmoothScroll'
 
@@ -8,6 +8,13 @@ import { measureSections } from './SmoothScroll'
 export function ScrollToTop() {
   const { pathname } = useLocation()
   const last = useRef(pathname)
+
+  // Left alone, the browser puts Back at the old pixel, which is another card once a filter has changed
+  // the list.
+  useEffect(() => {
+    history.scrollRestoration = 'manual'
+  }, [])
+
   useLayoutEffect(() => {
     const card = pathname === '/' && document.querySelector(`[data-page="${CSS.escape(last.current)}"]`)
     last.current = pathname

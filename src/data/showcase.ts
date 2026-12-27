@@ -74,16 +74,21 @@ LIMIT 5;`,
     label: 'Dart · Flutter',
     lang: 'dart',
     file: 'cartip/service_reminder.dart',
-    code: `// CarTip — schedule a maintenance reminder
-Future<void> scheduleReminder(Vehicle v) async {
-  final due = v.lastService.add(v.interval);
-  await notifications.zonedSchedule(
-    v.id.hashCode,
-    'Service due',
-    '\${v.name} is due for service',
-    tzDate(due),
-    const NotificationDetails(android: channel),
-  );
+    code: `// CarTip — get service reminders through Firebase
+Future<void> enableReminders(String userId) async {
+  final fcm = FirebaseMessaging.instance;
+  await fcm.requestPermission();
+
+  final token = await fcm.getToken();
+  if (token == null) return;
+  await supabase.from('devices').upsert({
+    'user_id': userId,
+    'fcm_token': token,
+  });
+
+  FirebaseMessaging.onMessage.listen((message) {
+    showReminder(message.notification?.title ?? 'Service due');
+  });
 }`,
   },
 ]

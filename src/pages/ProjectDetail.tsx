@@ -2,14 +2,16 @@ import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from 'lucide-react'
 import { projects } from '../data/profile'
+import { asset } from '../lib/asset'
 import { scrollBus, track } from '../lib/scrollBus'
 import { Art } from '../components/ui/Art'
 import { MorphLink } from '../components/ui/MorphLink'
 import { Reveal } from '../components/ui/Reveal'
+import { Screen } from '../components/ui/Screen'
 import { SectionHeading } from '../components/ui/SectionHeading'
 
 // Which object the 3D scene shows on a project's page (index in three/shapes.ts); screens otherwise.
-const OBJECT: Record<string, number> = { cartip: 7, 'power-platform': 2, 'data-viz': 5 }
+const OBJECT: Record<string, number> = { cartip: 7, 'power-platform': 2, yumearc: 2, ustime: 4, 'data-viz': 5 }
 
 export function ProjectDetail() {
   const { id } = useParams()
@@ -108,6 +110,41 @@ export function ProjectDetail() {
             </Reveal>
           )}
         </div>
+
+        {p.screens && (
+          <section aria-labelledby="screens" className="mt-24">
+            <h2 id="screens" className="text-halo text-title">
+              On screen
+            </h2>
+            <p className="text-halo mt-2 max-w-prose">
+              The real app, running on sample data. Open a screen to see it full size.
+            </p>
+            {/* a row to swipe through on phones; from md up phones stand three across, and a desktop
+                screen takes the full width, half of it, or shares the row with a phone. The padding is room for
+                the shadows, which a scrolling row cuts off. */}
+            <ul className="-mx-[var(--gutter)] -mb-24 flex snap-x scroll-px-[var(--gutter)] items-center gap-4 overflow-x-auto px-[var(--gutter)] pb-24 pt-8 [scrollbar-width:none] md:m-0 md:grid md:grid-cols-6 md:gap-8 md:overflow-visible md:px-0 md:pb-0">
+              {p.screens.map((s, i, list) => (
+                <li
+                  key={s.alt}
+                  className={`shrink-0 snap-start ${
+                    s.phone
+                      ? 'w-64 md:col-span-2 md:mx-auto md:w-full md:max-w-[17rem]'
+                      : `w-[80vw] md:w-auto ${i ? 'md:col-span-3' : list.some((x) => x.phone) ? 'md:col-span-4' : 'md:col-span-6'}`
+                  }`}
+                >
+                  <a
+                    href={asset(`img/screens/${p.id}-${i + 1}.webp`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block transition-transform duration-300 ease-out active:scale-[0.99]"
+                  >
+                    <Screen id={p.id} n={i + 1} {...s} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <Link
           to={`/projects/${next.id}`}

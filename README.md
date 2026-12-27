@@ -17,7 +17,8 @@ and **Tailwind CSS**.
 - **One light source** — the glass panels read the position of the light in the scene, so their edges
   catch it as you scroll. The floor mirrors the world above it.
 - **Rendered project pictures** — made for this site with a small path tracer (`scripts/art`). Their
-  accent light is a separate layer, so it follows the theme.
+  accent light is a separate layer, so it follows the theme. Project pages also show the real app, running
+  on sample data.
 - **VK//OS concept** — boot-sequence preloader, command palette (Ctrl+K), custom cursor, scroll
   readout, Konami-code overdrive easter egg.
 - **Interactive sections** — skill groups that light their node in the constellation, filterable
@@ -95,6 +96,10 @@ npm run art -- cartip   # one of them
 
 A new project needs a scene with its id there, or any 1600x1000 `<id>.webp` plus a black
 `<id>-light.webp` in `public/img/art/`.
+
+Real screens are optional: `public/img/screens/<id>-<n>.webp` (phones 640x1385, desktop 16:10), described
+in order under `screens` in `profile.ts`. Use sample data, never a client's. `npm run check:scene` fails if
+a project is missing a picture.
 
 ## Resume PDFs
 
