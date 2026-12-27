@@ -14,7 +14,14 @@ import {
 
 export type Social = { label: string; href: string; icon: LucideIcon }
 export type Skill = { name: string; level: number }
-export type SkillGroup = { title: string; icon: LucideIcon; blurb: string; skills: Skill[] }
+export type SkillGroup = {
+  title: string
+  icon: LucideIcon
+  blurb: string
+  skills: Skill[]
+  /** ids of projects that used it */
+  proof: string[]
+}
 export type Stat = { value: number; suffix?: string; label: string }
 export type ExperienceItem = {
   role: string
@@ -27,6 +34,8 @@ export type ExperienceItem = {
 export type Project = {
   id: string
   title: string
+  /** the name on its own, for tight places */
+  name: string
   category: string
   year: string
   role: string
@@ -110,6 +119,7 @@ export const skillGroups: SkillGroup[] = [
     title: 'Frontend',
     icon: Code2,
     blurb: 'Responsive, accessible interfaces with modern tooling.',
+    proof: ['pne-systems', 'lily'],
     skills: [
       { name: 'HTML, CSS & JavaScript', level: 90 },
       { name: 'React & Tailwind', level: 80 },
@@ -121,6 +131,7 @@ export const skillGroups: SkillGroup[] = [
     title: 'Backend & APIs',
     icon: Server,
     blurb: 'Building and integrating REST APIs and data layers.',
+    proof: ['ocr', 'auto-label'],
     skills: [
       { name: 'Python & Flask', level: 85 },
       { name: 'REST API design', level: 85 },
@@ -132,6 +143,7 @@ export const skillGroups: SkillGroup[] = [
     title: 'Mobile',
     icon: Smartphone,
     blurb: 'Cross-platform apps with clean user journeys.',
+    proof: ['cartip'],
     skills: [
       { name: 'Flutter & Dart', level: 82 },
       { name: 'Ionic', level: 70 },
@@ -143,6 +155,7 @@ export const skillGroups: SkillGroup[] = [
     title: 'Data & Visualization',
     icon: BarChart3,
     blurb: 'Turning raw data into clear, decision-ready insight.',
+    proof: ['data-viz'],
     skills: [
       { name: 'Pandas & NumPy', level: 82 },
       { name: 'Matplotlib / Seaborn', level: 80 },
@@ -154,6 +167,7 @@ export const skillGroups: SkillGroup[] = [
     title: 'Power Platform',
     icon: Workflow,
     blurb: 'Low-code automation for real business workflows.',
+    proof: ['power-platform'],
     skills: [
       { name: 'Power Automate', level: 82 },
       { name: 'Power Apps', level: 78 },
@@ -165,6 +179,7 @@ export const skillGroups: SkillGroup[] = [
     title: 'AI, OCR & Automation',
     icon: ScanText,
     blurb: 'OCR pipelines, LLM APIs, and scripted automation.',
+    proof: ['ocr', 'cartip'],
     skills: [
       { name: 'OCR pipelines', level: 80 },
       { name: 'AI chatbots / LLM APIs', level: 78 },
@@ -249,6 +264,7 @@ export const projects: Project[] = [
   {
     id: 'cartip',
     title: 'CarTip - Virtual Car Customizer & Maintenance Tracker',
+    name: 'CarTip',
     category: 'Final Year Project',
     year: '2024 - 2025',
     role: 'Mobile Developer & UI/UX Designer',
@@ -268,6 +284,7 @@ export const projects: Project[] = [
   {
     id: 'ocr',
     title: 'OCR Document & Invoice Extraction',
+    name: 'Invoice OCR',
     category: 'AI / Automation',
     year: '2025',
     role: 'Developer',
@@ -285,6 +302,7 @@ export const projects: Project[] = [
   {
     id: 'power-platform',
     title: 'Power Platform Automation Suite',
+    name: 'Power Platform suite',
     category: 'Microsoft Power Platform',
     year: '2024',
     role: 'Low-code Developer',
@@ -302,6 +320,7 @@ export const projects: Project[] = [
   {
     id: 'data-viz',
     title: 'Data Analysis & Visualization',
+    name: 'Data analysis',
     category: 'Data',
     year: '2025',
     role: 'Data Analyst',
@@ -319,6 +338,7 @@ export const projects: Project[] = [
   {
     id: 'auto-label',
     title: 'PNE Auto Label System',
+    name: 'Auto label system',
     category: 'Automation',
     year: '2024',
     role: 'Developer',
@@ -336,6 +356,7 @@ export const projects: Project[] = [
   {
     id: 'pne-systems',
     title: 'PNE Internal Web Systems',
+    name: 'PNE web systems',
     category: 'Web / Internship',
     year: '2024',
     role: 'IT Intern',
@@ -353,6 +374,7 @@ export const projects: Project[] = [
   {
     id: 'lily',
     title: "Lily's Adventure - Web Game",
+    name: "Lily's Adventure",
     category: 'Interactive',
     year: '2024',
     role: 'Designer & Developer',
@@ -370,6 +392,7 @@ export const projects: Project[] = [
   {
     id: 'leadership',
     title: 'Leadership & Community',
+    name: 'Leadership',
     category: 'Service',
     year: '2023 - Present',
     role: 'Tutor & Volunteer',
@@ -426,9 +449,8 @@ export const education: EducationItem[] = [
   },
 ]
 
-// Primary nav (desktop dock). The command palette lists every section.
-// Desktop bar. `wide` links only appear once there is room for them (xl+);
-// below that the burger menu still lists every section from `allSections`.
+// The sections, in page order. In the desktop bar, `wide` ones only appear once there is room for them
+// (xl+). The phone menu, the command palette and the corner readout use `allSections`.
 export const navLinks = [
   { id: 'about', label: 'Identity' },
   { id: 'skills', label: 'Skills' },
@@ -441,15 +463,4 @@ export const navLinks = [
   { id: 'contact', label: 'Contact' },
 ]
 
-export const allSections = [
-  { id: 'home', label: 'Home' },
-  { id: 'about', label: 'Identity' },
-  { id: 'skills', label: 'Skill Matrix' },
-  { id: 'projects', label: 'Mission Archive' },
-  { id: 'timeline', label: 'Runtime Log' },
-  { id: 'systems', label: 'Data & API Ops' },
-  { id: 'codelab', label: 'Code Lab' },
-  { id: 'mobile', label: 'Mobile Deck' },
-  { id: 'education', label: 'Training Records' },
-  { id: 'contact', label: 'Comm Portal' },
-]
+export const allSections = [{ id: 'home', label: 'Home' }, ...navLinks]

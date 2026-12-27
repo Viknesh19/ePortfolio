@@ -1,26 +1,42 @@
 # VK//OS — Portfolio of Vikneshwaran Murugaian
 
 An immersive 3D developer portfolio framed as a **holographic operating system**: a terminal-style
-boot preloader, one persistent WebGL world (reactor core, starfield, neon grid) that the camera
-travels through as you scroll, HUD glass panels for content, a Ctrl+K command palette, and a
-custom cursor. Built with **React + TypeScript + Vite**, **Three.js / React Three Fiber**,
-**Framer Motion**, **Lenis**, and **Tailwind CSS**.
+boot preloader, one persistent WebGL world that rebuilds itself into a new object for every section
+as you scroll, glass panels lit by that world, a Ctrl+K command palette, and a custom cursor. Built
+with **React + TypeScript + Vite**, **Three.js / React Three Fiber**, **Framer Motion**, **Lenis**,
+and **Tailwind CSS**.
 
-> v2.5 — full immersive redesign. The original static site is archived in [`/legacy`](./legacy).
+> v3.0 — one world, ten objects, three colours. The original static site is archived in [`/legacy`](./legacy).
 
 ## Highlights
 
-- **Persistent 3D world** — a single lazy-loaded R3F canvas behind everything; scroll progress
-  (via a zero-re-render `scrollBus`) drives camera orbit, palette shifts per section, fog, and a
-  portal effect at the contact section. Particle counts adapt to device size.
-- **VK//OS concept** — boot-sequence preloader, "MODULE nn // CODE" section grammar, command
-  palette (Ctrl+K), custom crosshair cursor, scroll HUD readout, Konami-code overdrive easter egg.
-- **Interactive sections** — skills constellation (orbital node graph), filterable holographic
-  project cards with 3D tilt, alternating runtime-log timeline, animated REST pipeline + SQL
-  terminal, typing code editor with a hand-rolled syntax highlighter, 3D phone mockup.
-- **Dark native / light "blueprint" theme** — persisted, no flash on load.
+- **Persistent 3D world** — a single lazy-loaded R3F canvas behind everything. 16,384 points
+  (7,168 on phones) form one object per section: reactor, fingerprint, skill constellation, screens,
+  hourglass, database, code brackets, car, graduation cap, gate. They morph on the GPU as you scroll,
+  driven by a zero-re-render `scrollBus`. Resolution steps down by itself on slow devices.
+- **One light source** — the glass panels read the position of the light in the scene, so their edges
+  catch it as you scroll. The floor mirrors the world above it.
+- **Rendered project pictures** — made for this site with a small path tracer (`scripts/art`). Their
+  accent light is a separate layer, so it follows the theme.
+- **VK//OS concept** — boot-sequence preloader, command palette (Ctrl+K), custom cursor, scroll
+  readout, Konami-code overdrive easter egg.
+- **Interactive sections** — skill groups that light their node in the constellation, filterable
+  projects, animated REST pipeline + SQL terminal, typing code editor with a hand-rolled syntax
+  highlighter, 3D phone mockup.
+- **Dark native / light theme** — persisted, no flash on load.
 - **Responsive** — mobile-first (phone / tablet / desktop); reduced-motion fallbacks throughout;
   cursor and heavy effects disable on touch devices.
+
+## Design rules
+
+- **60 / 30 / 10** — background, panel, accent. Dark: zero black `#050505`, graphite `#1F2329`, lime
+  `#B6FF2E`. Light: porcelain, white, signal blue `#0057FF`. All of them are tokens at the top of
+  `src/index.css`, and the 3D scene reads the same ones. Everything else is a tint of the neutrals.
+- **Accent** — only for the main action, the active state and live data.
+- **Four type sizes** — `text-label` 12, `text-body` 16, `text-title` 24, `text-display` 40-72.
+- **8-point grid** — the spacing scale in `tailwind.config.ts` only has steps of 8 (and 4 for small gaps).
+- **One lead element per section** — one display-size line, with its 3D object beside it (above it on
+  phones, see the `tall:` variant).
 
 ## Tech Stack
 
@@ -35,17 +51,17 @@ Framer Motion 11 · Lenis · lucide-react
 ├─ public/                     # img/, favicon/, Vikneshwaran-CV.pdf
 ├─ src/
 │  ├─ App.tsx                  # composition: scene, layers, routes, easter egg
-│  ├─ index.css                # theme tokens (HSL channels) + HUD material classes
+│  ├─ index.css                # theme tokens (HSL channels) + glass, buttons, inputs
 │  ├─ data/profile.ts          # ALL personal content (edit this to update the site)
 │  ├─ data/showcase.ts         # code samples, endpoints, SQL demo, boot lines
-│  ├─ lib/                     # scrollBus (DOM→3D bridge), motion presets, asset(), boot flag
-│  ├─ hooks/useTheme.ts        # theme state + module-level toggle
+│  ├─ lib/                     # scrollBus (DOM→3D bridge), easing, asset(), boot flag
+│  ├─ hooks/useTheme.ts        # theme state + module-level theme and accent toggles
 │  └─ components/
-│     ├─ three/                # Scene (canvas + camera rig), objects (starfield, grid, core…)
+│     ├─ three/                # Scene (canvas + camera), objects (reactor, particles…), shapes
 │     ├─ layout/               # Preloader, Navbar, CommandPalette, Cursor, ScrollProgress, Footer…
 │     ├─ sections/             # Hero, About, Skills, Projects, Experience, Systems, CodeLab,
-│     │                        # Mobile, Education, Contact, Marquee
-│     └─ ui/                   # Reveal, TiltCard, CodeBlock, TypeCycle, Counter, Magnetic…
+│     │                        # Mobile, Education, Contact
+│     └─ ui/                   # Reveal, TiltCard, CodeBlock, Art, Counter, Magnetic…
 ├─ legacy/                     # previous static site
 └─ .github/workflows/          # GitHub Pages deploy
 ```
@@ -67,6 +83,19 @@ experience, projects, education) and **`src/data/showcase.ts`** (code samples, A
 SQL demo). Update those files and the UI follows. Images go in `public/img/` as WebP sized for
 their slot (`npm run img:webp` re-encodes new PNG/JPG files with the installed Chrome).
 
+## Project pictures
+
+Each project has a scene in `scripts/art/scenes.glsl`. Rendering needs Chrome and a GPU, about half a
+minute a picture on a laptop:
+
+```bash
+npm run art             # all of them -> public/img/art/
+npm run art -- cartip   # one of them
+```
+
+A new project needs a scene with its id there, or any 1600x1000 `<id>.webp` plus a black
+`<id>-light.webp` in `public/img/art/`.
+
 ## Resume PDFs
 
 The downloadable CVs are generated, not hand-made. Edit `scripts/cv/data.mjs` (one base plus
@@ -84,12 +113,13 @@ The build fails if a variant spills past its page budget (one page; IT may use t
 
 ```bash
 npm run build && npm run shots          # phone / tablet / desktop screenshots of every section -> shots/
-THEME=light REDUCED=1 npm run shots     # blueprint theme, prefers-reduced-motion
+THEME=light REDUCED=1 npm run shots     # light theme, prefers-reduced-motion
+npm run check:scene                     # the data behind the 3D scene
 ```
 
 ## Keyboard & Secrets
 
-- `Ctrl+K` / `⌘K` — command palette (navigate, links, theme, CV)
+- `Ctrl+K` / `⌘K` — command palette (navigate, links, theme, CV, lime or cyan accent)
 - `↑↑↓↓←→←→BA` — overdrive mode
 
 ## Deployment

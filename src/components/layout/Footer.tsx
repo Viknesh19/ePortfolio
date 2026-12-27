@@ -3,34 +3,23 @@ import { profile } from '../../data/profile'
 import { asset } from '../../lib/asset'
 
 export function Footer() {
-  const year = new Date().getFullYear()
   return (
-    <footer className="relative z-content border-t border-line/10 py-10">
-      <div className="container-x flex flex-col items-center justify-between gap-6 md:flex-row">
-        <div className="text-center md:text-left">
-          <div className="flex items-center justify-center gap-2.5 md:justify-start">
-            <span
-              className="grid h-8 w-8 place-items-center rounded-lg font-display text-sm font-bold text-[hsl(0_0%_3%)]"
-              style={{
-                background: 'linear-gradient(135deg, hsl(var(--brand)), hsl(var(--brand-2)))',
-              }}
-            >
-              VK
-            </span>
-            <span className="font-display font-semibold tracking-[0.14em] text-ink">
-              VK<span className="text-brand">//</span>OS
-            </span>
-          </div>
-          <p className="mt-2 font-mono text-[0.72rem] text-muted">
-            © {year} {profile.name} — React · Three.js · Framer Motion
+    <footer className="relative z-content text-halo border-t border-line bg-bg/60 py-8">
+      <div className="container-x flex flex-col justify-between gap-8 md:flex-row md:items-center">
+        <div>
+          <p className="font-display font-semibold text-ink">
+            VK<span className="text-brand">//</span>OS
           </p>
-          <p className="mt-1 font-mono text-[0.7rem] text-muted/80">
-            tip: press <span className="kbd">Ctrl</span>+<span className="kbd">K</span> · the old
-            codes still work ↑↑↓↓←→←→BA
+          <p className="mt-2 text-label">
+            © {new Date().getFullYear()} {profile.name}. Built with React and Three.js.
+          </p>
+          <p className="mt-2 hidden text-label md:block">
+            Press <span className="kbd">Ctrl</span> <span className="kbd">K</span> for commands. The Konami code still
+            works.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="-ml-4 flex flex-wrap md:ml-0">
           <a
             href={asset('Vikneshwaran-CV.pdf')}
             download
@@ -38,7 +27,7 @@ export function Footer() {
             aria-label="Download CV"
             title="Download CV"
           >
-            <FileDown size={17} />
+            <FileDown size={20} />
           </a>
           {profile.socials.map((s) => (
             <a
@@ -50,20 +39,16 @@ export function Footer() {
               aria-label={s.label}
               title={s.label}
             >
-              <s.icon size={17} />
+              <s.icon size={20} />
             </a>
           ))}
           <button
-            onClick={() => {
-              const lenis = window.__lenis
-              if (lenis) lenis.scrollTo(0)
-              else window.scrollTo({ top: 0, behavior: 'smooth' })
-            }}
+            onClick={() => (window.__lenis ? window.__lenis.scrollTo(0) : window.scrollTo(0, 0))}
             className="icon-btn"
             aria-label="Back to top"
             title="Back to top"
           >
-            <ArrowUp size={17} />
+            <ArrowUp size={20} />
           </button>
         </div>
       </div>

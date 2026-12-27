@@ -1,13 +1,20 @@
 import { useEffect, useState } from 'react'
-import { motion, useScroll, useSpring } from 'framer-motion'
+import { motion, useScroll } from 'framer-motion'
+import { useLocation } from 'react-router-dom'
+import { allSections } from '../../data/profile'
+import { scrollBus } from '../../lib/scrollBus'
 
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll()
-  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.3 })
-  const [pct, setPct] = useState(0)
+  const { pathname } = useLocation()
+  const [at, setAt] = useState({ section: 0, pct: 0 })
 
   useEffect(
-    () => scrollYProgress.on('change', (v) => setPct(Math.round(v * 100))),
+    () =>
+      scrollYProgress.on('change', (v) => {
+        const next = { section: Math.round(scrollBus.chapter), pct: Math.round(v * 100) }
+        setAt((prev) => (prev.section === next.section && prev.pct === next.pct ? prev : next))
+      }),
     [scrollYProgress],
   )
 
@@ -15,20 +22,18 @@ export function ScrollProgress() {
     <>
       <motion.div
         aria-hidden
-        className="fixed left-0 top-0 z-overlay h-[3px] w-full origin-left"
-        style={{
-          scaleX,
-          background: 'linear-gradient(90deg, hsl(var(--brand)), hsl(var(--accent)))',
-          boxShadow: '0 0 12px hsl(var(--brand) / 0.6)',
-        }}
+        className="fixed left-0 top-0 z-overlay h-1 w-full origin-left bg-brand"
+        style={{ scaleX: scrollYProgress }}
       />
-      {/* HUD readout — desktop only */}
-      <div
-        aria-hidden
-        className="fixed bottom-5 right-6 z-nav hidden select-none font-mono text-[0.65rem] tracking-[0.25em] text-muted/80 lg:block"
-      >
-        SCROLL {String(pct).padStart(3, '0')}%
-      </div>
+      {/* readout, desktop only */}
+      {pathname === '/' && (
+        <p
+          aria-hidden
+          className="text-halo fixed bottom-6 right-8 z-nav hidden font-mono text-label text-muted xl:block"
+        >
+          {allSections[at.section].label} <span className="ml-2 tabular-nums text-ink">{at.pct}%</span>
+        </p>
+      )}
     </>
   )
 }

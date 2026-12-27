@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { HashRouter, Route, Routes } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { Zap } from 'lucide-react'
 import { SceneLazy } from './components/three/SceneLazy'
 import { Cursor } from './components/layout/Cursor'
@@ -13,7 +13,7 @@ import { Footer } from './components/layout/Footer'
 import { Preloader } from './components/layout/Preloader'
 import { Home } from './pages/Home'
 import { ProjectDetail } from './pages/ProjectDetail'
-import { scrollBus, bindPointer } from './lib/scrollBus'
+import { scrollBus, bindPointer, toggleOverdrive } from './lib/scrollBus'
 import { boot, BOOT_MS, markBooted } from './lib/boot'
 
 const KONAMI = [
@@ -37,8 +37,7 @@ function useKonamiOverdrive() {
       pos = key === KONAMI[pos] ? pos + 1 : key === KONAMI[0] ? 1 : 0
       if (pos === KONAMI.length) {
         pos = 0
-        scrollBus.boost = scrollBus.boost > 0 ? 0 : 1
-        window.dispatchEvent(new CustomEvent('vk:overdrive'))
+        toggleOverdrive()
       }
     }
     window.addEventListener('keydown', onKey)
@@ -69,19 +68,17 @@ function OverdriveToast() {
     <AnimatePresence>
       {show && (
         <motion.div
-          initial={{ opacity: 0, y: 20, x: '-50%', scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, x: '-50%', scale: 1 }}
-          exit={{ opacity: 0, y: 10, x: '-50%' }}
+          initial={{ opacity: 0, y: 16, x: '-50%' }}
+          animate={{ opacity: 1, y: 0, x: '-50%' }}
+          exit={{ opacity: 0, x: '-50%', transition: { duration: 0.15 } }}
           transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className="fixed bottom-8 left-1/2 z-overlay"
           role="status"
         >
-          <div className="holo-panel flex items-center gap-2.5 px-5 py-3 font-mono text-[0.75rem] tracking-[0.15em]">
-            <Zap size={15} className={on ? 'text-hot' : 'text-muted'} />
-            <span className={on ? 'text-hot' : 'text-ink'}>
-              OVERDRIVE {on ? 'ENGAGED' : 'DISENGAGED'}
-            </span>
-          </div>
+          <p className="glass flex items-center gap-4 px-6 py-4 font-display font-medium text-ink">
+            <Zap size={20} className={on ? 'text-brand' : 'text-muted'} />
+            Overdrive {on ? 'on' : 'off'}
+          </p>
         </motion.div>
       )}
     </AnimatePresence>
@@ -100,7 +97,7 @@ function SkipLink() {
         main?.focus()
         main?.scrollIntoView()
       }}
-      className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-preloader focus:rounded-lg focus:border focus:border-brand/60 focus:bg-bg focus:px-4 focus:py-2 focus:font-mono focus:text-sm focus:text-ink"
+      className="btn btn-primary !fixed left-4 top-4 z-preloader -translate-y-24 focus:translate-y-0"
     >
       Skip to content
     </a>
@@ -130,29 +127,31 @@ export default function App() {
   useEffect(() => bindPointer(), [])
 
   return (
-    <HashRouter>
-      <SkipLink />
-      <AnimatePresence>{loading && <Preloader key="preloader" />}</AnimatePresence>
+    // reducedMotion="user": moves and scales are skipped for people who ask for less motion, fades stay
+    <MotionConfig reducedMotion="user">
+      {/* plain state updates: MorphLink has to see the new page as soon as it navigates */}
+      <HashRouter useTransitions={false}>
+        <SkipLink />
+        <AnimatePresence>{loading && <Preloader key="preloader" />}</AnimatePresence>
 
-      {/* the persistent 3D world + atmosphere */}
-      <SceneLazy />
-      <div aria-hidden className="vignette pointer-events-none fixed inset-0 z-canvas" />
-      <div aria-hidden className="noise pointer-events-none fixed inset-0 z-canvas opacity-[0.05]" />
+        {/* the persistent 3D world */}
+        <SceneLazy />
 
-      <SmoothScroll />
-      <Cursor />
-      <ScrollProgress />
-      <ScrollToTop />
-      <Navbar />
-      <CommandPalette />
-      <OverdriveToast />
+        <SmoothScroll />
+        <Cursor />
+        <ScrollProgress />
+        <ScrollToTop />
+        <Navbar />
+        <CommandPalette />
+        <OverdriveToast />
 
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/projects/:id" element={<ProjectDetail />} />
-        <Route path="*" element={<Home />} />
-      </Routes>
-      <Footer />
-    </HashRouter>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/projects/:id" element={<ProjectDetail />} />
+          <Route path="*" element={<Home />} />
+        </Routes>
+        <Footer />
+      </HashRouter>
+    </MotionConfig>
   )
 }

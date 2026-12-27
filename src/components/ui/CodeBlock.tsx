@@ -30,7 +30,7 @@ function tokenizeLine(line: string, lang: Lang): ReactNode[] {
     const tok = match[0]
     if (inComment) {
       out.push(
-        <span key={key++} className="text-muted/50 italic">
+        <span key={key++} className="text-muted">
           {tok}
         </span>,
       )
@@ -39,31 +39,25 @@ function tokenizeLine(line: string, lang: Lang): ReactNode[] {
     if (COMMENT[lang].test(tok)) {
       inComment = true
       out.push(
-        <span key={key++} className="text-muted/50 italic">
+        <span key={key++} className="text-muted">
           {tok}
         </span>,
       )
     } else if (/^["']/.test(tok)) {
       out.push(
-        <span key={key++} className="text-accent">
-          {tok}
-        </span>,
-      )
-    } else if (/^\d/.test(tok)) {
-      out.push(
-        <span key={key++} className="text-hot/90">
+        <span key={key++} className="text-brand">
           {tok}
         </span>,
       )
     } else if (KEYWORDS[lang].test(tok)) {
       out.push(
-        <span key={key++} className="text-brand">
+        <span key={key++} className="font-semibold text-ink">
           {tok}
         </span>,
       )
     } else if (/^[A-Za-z_]/.test(tok) && line[pattern.lastIndex] === '(') {
       out.push(
-        <span key={key++} className="text-brand2">
+        <span key={key++} className="text-ink">
           {tok}
         </span>,
       )
@@ -107,14 +101,14 @@ export function CodeBlock({ code, lang, speed = 240 }: Props) {
   const done = chars >= code.length
 
   return (
-    <pre className="overflow-x-auto p-4 font-mono text-[0.78rem] leading-[1.65] text-ink/90 sm:p-5 sm:text-[0.8rem]">
+    <pre className="overflow-x-auto p-6 font-mono text-ink/80">
       <code>
         {lines.map((line, i) => (
           <div key={i} className="flex">
-            <span className="mr-4 w-5 shrink-0 select-none text-right text-muted/35">{i + 1}</span>
+            <span className="mr-6 w-4 shrink-0 select-none text-right text-muted/60">{i + 1}</span>
             <span className="whitespace-pre">{tokenizeLine(line, lang)}</span>
             {i === lines.length - 1 && !done && (
-              <span className="animate-blink text-brand">▌</span>
+              <span className="ml-px inline-block h-6 w-2 animate-blink bg-brand" />
             )}
           </div>
         ))}

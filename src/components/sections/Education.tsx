@@ -4,65 +4,58 @@ import { Reveal } from '../ui/Reveal'
 import { SectionHeading } from '../ui/SectionHeading'
 
 export function Education() {
+  const [degree, award, ...schools] = education
   return (
-    <section id="education" className="section-pad relative z-content scroll-mt-20">
+    <section id="education" className="chapter">
       <div className="container-x">
-        <SectionHeading
-          module="08"
-          code="TRAINING RECORDS"
-          title={
-            <>
-              Academic <span className="text-brand text-glow">foundation</span>
-            </>
-          }
-        />
+        <SectionHeading title="Academic foundation" />
 
-        <div className="mt-12 grid gap-5 sm:grid-cols-2">
-          {education.map((e, i) => (
-            <Reveal key={e.title} delay={i * 0.06}>
-              <article className="holo-panel group flex h-full flex-col overflow-hidden">
-                {e.image && (
-                  <div className="relative aspect-[16/8] overflow-hidden">
-                    <img
-                      src={asset(e.image)}
-                      alt={e.org}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                    />
-                    <div
-                      className="absolute inset-0"
-                      style={{
-                        background: 'linear-gradient(180deg, transparent 45%, hsl(var(--bg) / 0.85))',
-                      }}
-                    />
-                    <span className="absolute bottom-3 left-4 font-mono text-[0.62rem] tracking-[0.18em] text-brand">
-                      {e.period.toUpperCase()}
-                    </span>
-                    {e.badge && (
-                      <span className="absolute right-3 top-3 rounded-full border border-accent/50 bg-accent/15 px-2.5 py-1 font-mono text-[0.6rem] tracking-[0.14em] text-accent">
-                        ★ {e.badge.toUpperCase()}
-                      </span>
-                    )}
-                  </div>
-                )}
-                <div className="flex flex-1 flex-col p-5">
-                  <div className="flex items-start gap-3">
-                    <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line/20 bg-surface/5 text-brand">
-                      <e.icon size={16} />
-                    </span>
-                    <div>
-                      <h3 className="font-display text-[1rem] font-semibold leading-snug text-ink">
-                        {e.title}
-                      </h3>
-                      <p className="mt-0.5 text-[0.8rem] text-brand/90">{e.org}</p>
-                    </div>
-                  </div>
-                  <p className="mt-3 text-[0.84rem] leading-relaxed text-muted">{e.description}</p>
-                </div>
-              </article>
-            </Reveal>
-          ))}
+        <div className="mt-12 grid lg:grid-cols-12">
+          <figure className="lg:col-span-7">
+            <img
+              src={asset(degree.image!)}
+              alt={`${degree.org} campus`}
+              width={800}
+              height={600}
+              loading="lazy"
+              className="aspect-[16/10] w-full rounded-3xl object-cover contrast-125 grayscale"
+            />
+          </figure>
+          <Reveal className="z-content -mt-24 ml-4 lg:col-span-6 lg:col-start-6 lg:ml-0">
+            <article className="glass p-6 lg:p-8">
+              <h3 className="text-title">{degree.title}</h3>
+              <p className="mt-2 font-medium text-ink">
+                {degree.org}, {degree.period}
+              </p>
+              <p className="mt-4">{degree.description}</p>
+              <div className="mt-6 border-t border-line pt-6">
+                <h3 className="text-title">{award.title}</h3>
+                <p className="mt-2 font-medium text-ink">{award.org}</p>
+                <p className="mt-4">{award.description}</p>
+              </div>
+            </article>
+          </Reveal>
         </div>
+
+        <ul className="text-halo mt-16 grid gap-8 md:grid-cols-2">
+          {schools.map((s) => (
+            <li key={s.title} className="flex gap-6 border-t border-line pt-6">
+              <img
+                src={asset(s.image!)}
+                alt=""
+                width={800}
+                height={600}
+                loading="lazy"
+                className="h-24 w-32 shrink-0 rounded-2xl object-cover contrast-125 grayscale"
+              />
+              <div>
+                <h3 className="font-semibold">{s.title}</h3>
+                <p className="text-ink/80">{s.org}</p>
+                <p className="mt-1 text-label">{s.period}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )

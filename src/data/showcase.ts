@@ -104,12 +104,13 @@ export const endpoints: Endpoint[] = [
   { method: 'POST', path: '/api/chat', status: 200, ms: 310, auth: true },
 ]
 
+// Fictional companies and figures.
 export const sqlResultRows = [
-  { name: 'Aurora Motors', invoices: 42, revenue: '18,240.50' },
-  { name: 'Voltara Electric', invoices: 35, revenue: '15,882.00' },
-  { name: 'Southkey Retail', invoices: 28, revenue: '11,410.75' },
-  { name: 'JB Logistics', invoices: 19, revenue: '8,904.20' },
-  { name: 'Nusa Clinic', invoices: 12, revenue: '5,230.00' },
+  { name: 'Aurora Motors', invoices: 42, revenue: 18240.5 },
+  { name: 'Voltara Electric', invoices: 35, revenue: 15882 },
+  { name: 'Southkey Retail', invoices: 28, revenue: 11410.75 },
+  { name: 'JB Logistics', invoices: 19, revenue: 8904.2 },
+  { name: 'Nusa Clinic', invoices: 12, revenue: 5230 },
 ]
 
 export const dbNodes = [
@@ -119,23 +120,8 @@ export const dbNodes = [
   { name: 'SQL Server', role: 'Enterprise', detail: 'C#/.NET line-of-business systems' },
 ]
 
-export const mobileScreens = [
-  {
-    title: 'CarTip',
-    subtitle: '3D customizer · maintenance · AI chat',
-    tech: 'Flutter + Supabase + Firebase',
-    image: 'img/projects/cartip.webp',
-  },
-  {
-    title: 'Service Log',
-    subtitle: 'Reminders & service history',
-    tech: 'Flutter local notifications',
-    image: 'img/projects/cartip.webp',
-  },
-]
-
 export const bootLines = [
-  'VK//OS v2.5.0 — initializing',
+  'VK//OS v3.0.0, initializing',
   'mounting /dev/webgl ............ ok',
   'loading shaders ................ ok',
   'hydrating particle field ....... ok',

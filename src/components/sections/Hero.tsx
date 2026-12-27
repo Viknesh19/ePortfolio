@@ -1,131 +1,78 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, FileDown, MessageSquare, ChevronDown } from 'lucide-react'
-import { profile } from '../../data/profile'
+import { ArrowRight, FileDown } from 'lucide-react'
 import { asset } from '../../lib/asset'
 import { boot, BOOT_MS } from '../../lib/boot'
 import { easeOutExpo } from '../../lib/motion'
-import { TypeCycle } from '../ui/TypeCycle'
+import { LocalTime } from '../ui/LocalTime'
 import { Magnetic } from '../ui/Magnetic'
+import { useGoTo } from '../layout/SmoothScroll'
 
-const go = (id: string) => {
-  const el = document.getElementById(id)
-  if (!el) return
-  const lenis = window.__lenis
-  if (lenis) lenis.scrollTo(el, { offset: -72 })
-  else el.scrollIntoView({ behavior: 'smooth' })
-}
+const DOCK = [
+  { label: 'Status', value: 'Open to work', live: true },
+  { label: 'ICE-CInno 2024', value: 'Silver medal' },
+  { label: 'Johor Bahru', value: <LocalTime /> },
+]
 
 export function Hero() {
-  // wait for the boot sequence only on first load
-  const base = boot.done ? 0.1 : BOOT_MS / 1000 - 0.25
+  const goTo = useGoTo()
+  // on the first visit, start as the boot screen clears
+  const base = boot.done ? 0.1 : BOOT_MS / 1000 + 0.1
 
-  const enter = (d: number) => ({
-    initial: { opacity: 0, y: 18, filter: 'blur(10px)' },
-    animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
-    transition: { duration: 0.9, ease: easeOutExpo, delay: base + d },
+  const enter = (order: number) => ({
+    initial: { opacity: 0, y: 24 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.9, ease: easeOutExpo, delay: base + order * 0.08 },
   })
 
   return (
-    <section id="home" className="relative flex min-h-[100svh] items-center justify-center">
-      <div className="container-x relative z-content pb-24 pt-28 text-center">
-        <motion.div {...enter(0)} className="flex justify-center">
-          <span className="chip">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-brand" />
+    <section id="home" className="relative z-content flex min-h-[100svh] flex-col justify-end">
+      <div className="container-x pb-8 pt-32 lg:pb-12">
+        <h1 className="wordmark text-halo">
+          {['Vikneshwaran', 'Murugaian'].map((word, i) => (
+            <span key={word} className="block overflow-hidden">
+              <motion.span
+                className="block"
+                initial={{ y: '100%' }}
+                animate={{ y: 0 }}
+                transition={{ duration: 1.1, ease: easeOutExpo, delay: base + i * 0.1 }}
+              >
+                {word}{' '}
+              </motion.span>
             </span>
-            SYSTEM ONLINE — OPEN TO WORK
-          </span>
-        </motion.div>
+          ))}
+        </h1>
 
-        <motion.p
-          {...enter(0.12)}
-          className="mt-8 font-mono text-[0.8rem] tracking-[0.3em] text-brand"
-        >
-          &#47;&#47; HI, I&apos;M
-        </motion.p>
+        <div className="mt-4 grid gap-6 md:mt-6 md:gap-8 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-16">
+          <div>
+            <motion.p {...enter(3)} className="text-halo max-w-[36rem] text-ink md:text-title">
+              Full-stack and mobile developer. I build products end to end, from interface to API.
+            </motion.p>
+            <motion.div {...enter(4)} className="mt-6 flex flex-wrap gap-4 md:mt-8">
+              <Magnetic>
+                <button onClick={() => goTo('projects')} className="btn btn-primary max-sm:px-4">
+                  View projects <ArrowRight size={20} />
+                </button>
+              </Magnetic>
+              <Magnetic>
+                <a href={asset('Vikneshwaran-CV.pdf')} download className="btn glass !rounded-xl max-sm:px-4">
+                  <FileDown size={20} /> Download CV
+                </a>
+              </Magnetic>
+            </motion.div>
+          </div>
 
-        {/* copy-scrim fades the reactor behind the name block — the wireframe was
-            cutting straight through the outlined type and the tagline */}
-        <div className="copy-scrim text-halo [--scrim-y:3rem]">
-          <motion.h1
-            {...enter(0.22)}
-            className="mx-auto mt-3 max-w-5xl text-[clamp(2.4rem,8vw,5.5rem)] font-bold uppercase leading-[1.02] tracking-[-0.01em]"
-          >
-            Vikneshwaran
-            <br />
-            <span className="text-outline">Murugaian</span>
-          </motion.h1>
-
-          <motion.p
-            {...enter(0.36)}
-            className="mx-auto mt-6 max-w-xl text-base text-ink/85 sm:text-lg"
-          >
-            IT graduate &amp; full-stack software developer — {profile.location}.
-          </motion.p>
-
-          <motion.div {...enter(0.46)} className="mt-4 min-h-[1.8rem] text-sm sm:text-base">
-            <span className="font-mono text-muted/70">&gt; </span>
-            <TypeCycle words={profile.roles} />
-          </motion.div>
+          <motion.dl {...enter(5)} className="glass grid grid-cols-[1.2fr_1.1fr_0.95fr] divide-x divide-line !rounded-2xl sm:grid-cols-3">
+            {DOCK.map((d) => (
+              <div key={d.label} className="flex flex-col-reverse justify-end p-4 max-sm:px-2 max-sm:text-center lg:px-6">
+                <dt className="mt-1 text-label">{d.label}</dt>
+                <dd className="font-display font-semibold text-ink">
+                  {d.live && <span className="mr-2 hidden h-2 w-2 rounded-full bg-brand align-middle sm:inline-block" />}
+                  {d.value}
+                </dd>
+              </div>
+            ))}
+          </motion.dl>
         </div>
-
-        <motion.div
-          {...enter(0.6)}
-          className="mt-10 flex flex-wrap items-center justify-center gap-3 sm:gap-4"
-        >
-          <Magnetic>
-            <button onClick={() => go('projects')} className="btn-neon">
-              Explore Portfolio <ArrowRight size={16} />
-            </button>
-          </Magnetic>
-          <Magnetic>
-            <a href={asset('Vikneshwaran-CV.pdf')} download className="btn-ghost">
-              <FileDown size={16} /> Download CV
-            </a>
-          </Magnetic>
-          <Magnetic>
-            <button onClick={() => go('contact')} className="btn-ghost">
-              <MessageSquare size={16} /> Contact Me
-            </button>
-          </Magnetic>
-        </motion.div>
-      </div>
-
-      {/* scroll cue */}
-      <motion.button
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: base + 1.2, duration: 0.8 }}
-        onClick={() => go('about')}
-        className="absolute bottom-7 left-1/2 z-content -translate-x-1/2 text-muted/70 transition-colors hover:text-brand"
-        aria-label="Scroll to enter"
-      >
-        <span className="block font-mono text-[0.6rem] tracking-[0.35em]">SCROLL TO ENTER</span>
-        <motion.span
-          className="mt-1.5 flex justify-center"
-          animate={{ y: [0, 6, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <ChevronDown size={16} />
-        </motion.span>
-      </motion.button>
-
-      {/* HUD corner decorations */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-5 bottom-5 top-20 z-content hidden xl:block"
-      >
-        <span className="absolute left-0 top-0 h-5 w-5 border-l border-t border-brand/40" />
-        <span className="absolute right-0 top-0 h-5 w-5 border-r border-t border-brand/40" />
-        <span className="absolute bottom-0 left-0 h-5 w-5 border-b border-l border-brand/40" />
-        <span className="absolute bottom-0 right-0 h-5 w-5 border-b border-r border-brand/40" />
-        <span className="absolute left-1 top-8 font-mono text-[0.6rem] tracking-[0.3em] text-muted/40 [writing-mode:vertical-rl]">
-          VK//OS · PORTFOLIO v2.5
-        </span>
-        <span className="absolute right-1 top-8 font-mono text-[0.6rem] tracking-[0.3em] text-muted/40 [writing-mode:vertical-rl]">
-          JOHOR BAHRU · MY
-        </span>
       </div>
     </section>
   )

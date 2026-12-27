@@ -3,7 +3,7 @@ import { useReducedMotion } from 'framer-motion'
 
 const INTERACTIVE = 'a, button, input, textarea, select, [role="button"], [data-cursor-hover]'
 
-// Custom OS pointer: crosshair dot + lagging ring that flares on interactive
+// Custom OS pointer: a dot and a lagging ring that grows over interactive
 // elements. Disabled on touch devices and under reduced motion.
 export function Cursor() {
   const dotRef = useRef<HTMLDivElement>(null)
@@ -36,10 +36,10 @@ export function Cursor() {
     const loop = () => {
       rx += (x - rx) * 0.16
       ry += (y - ry) * 0.16
-      dot.style.transform = `translate(${x - 3}px, ${y - 3}px)`
-      const scale = hovering ? 1.8 : 1
+      dot.style.transform = `translate(${x - 4}px, ${y - 4}px)`
+      const scale = hovering ? 1.5 : 1
       ring.style.transform = `translate(${rx - 16}px, ${ry - 16}px) scale(calc(${scale} * var(--press, 1)))`
-      ring.style.borderColor = hovering ? 'hsl(var(--brand) / 0.9)' : 'hsl(var(--brand) / 0.45)'
+      ring.style.borderColor = hovering ? 'hsl(var(--brand))' : 'hsl(var(--ink) / 0.4)'
       raf = requestAnimationFrame(loop)
     }
     raf = requestAnimationFrame(loop)
@@ -60,16 +60,8 @@ export function Cursor() {
 
   return (
     <div className="pointer-events-none fixed inset-0 z-cursor hidden [@media(pointer:fine)]:block" aria-hidden>
-      <div
-        ref={dotRef}
-        className="absolute h-1.5 w-1.5 rounded-full bg-brand"
-        style={{ boxShadow: '0 0 10px hsl(var(--brand) / 0.9)' }}
-      />
-      <div
-        ref={ringRef}
-        className="absolute h-8 w-8 rounded-full border transition-[border-color] duration-200"
-        style={{ borderColor: 'hsl(var(--brand) / 0.45)' }}
-      />
+      <div ref={dotRef} className="absolute h-2 w-2 rounded-full bg-brand" />
+      <div ref={ringRef} className="absolute h-8 w-8 rounded-full border transition-[border-color] duration-200" />
     </div>
   )
 }

@@ -1,109 +1,57 @@
-import { MapPin, CircleCheck } from 'lucide-react'
 import { about, profile, stats } from '../../data/profile'
 import { asset } from '../../lib/asset'
+import { Counter } from '../ui/Counter'
 import { Reveal } from '../ui/Reveal'
 import { SectionHeading } from '../ui/SectionHeading'
-import { Counter } from '../ui/Counter'
 
 export function About() {
+  const [lead, ...rest] = stats
   return (
-    <section id="about" className="section-pad relative z-content scroll-mt-20">
-      <div className="container-x">
-        <SectionHeading
-          module="01"
-          code="IDENTITY"
-          title={
-            <>
-              Turning ideas into <span className="text-brand text-glow">shipped software</span>
-            </>
-          }
-        />
-
-        <div className="mt-12 grid items-start gap-8 md:gap-10 lg:grid-cols-[0.85fr_1.15fr]">
-          {/* Holographic ID panel */}
-          <Reveal>
-            <figure className="hud-frame holo-panel relative overflow-hidden">
-              <div className="relative aspect-[4/5] overflow-hidden">
-                <img
-                  src={asset('img/profile_pic.webp')}
-                  alt="Portrait of Vikneshwaran Murugaian"
-                  className="h-full w-full object-cover object-top"
-                  loading="lazy"
-                />
-                {/* hologram treatments */}
-                <div className="scanlines pointer-events-none absolute inset-0 opacity-60" />
-                <div
-                  className="pointer-events-none absolute inset-x-0 h-24 animate-scan opacity-60"
-                  style={{
-                    background:
-                      'linear-gradient(180deg, transparent, hsl(var(--brand) / 0.16), transparent)',
-                  }}
-                />
-                <div
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background: 'linear-gradient(180deg, transparent 60%, hsl(var(--bg) / 0.75))',
-                  }}
-                />
-                <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between p-4">
-                  <div>
-                    <div className="font-display text-sm font-semibold text-ink">
-                      {profile.name}
-                    </div>
-                    <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[0.65rem] text-muted">
-                      <MapPin size={11} className="text-brand" /> {profile.location}
-                    </div>
-                  </div>
-                  <span className="font-mono text-[0.6rem] tracking-[0.2em] text-brand/80">
-                    ID: VKM-2025
-                  </span>
-                </figcaption>
-              </div>
-            </figure>
-          </Reveal>
-
-          {/* copy-scrim fades the 3D world behind the copy so lines never cut through letters */}
-          <div className="copy-scrim text-halo">
-            <Reveal delay={0.05}>
-              <div className="max-w-[46ch] space-y-5 text-base/[1.7] md:text-[1.0625rem]/[1.7]">
-                {about.paragraphs.map((p, i) => (
-                  <p key={p.slice(0, 24)} className={i === 0 ? 'text-ink/90' : 'text-ink/80'}>
-                    {p}
-                  </p>
-                ))}
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.1}>
-              <ul className="mt-8 grid gap-x-6 gap-y-3 sm:grid-cols-2">
-                {about.highlights.map((h) => (
-                  <li
-                    key={h}
-                    className="flex items-start gap-2.5 text-[0.9375rem]/[1.5] font-medium text-ink/90 lg:text-sm/[1.5] xl:text-[0.9375rem]/[1.5]"
-                  >
-                    <CircleCheck size={16} className="mt-[0.2em] shrink-0 text-brand" />
-                    {h}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-
-            <Reveal delay={0.15}>
-              <div className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {stats.map((s) => (
-                  <div key={s.label} className="holo-panel px-3 py-4 text-center">
-                    <div className="font-display text-2xl font-bold text-brand text-glow sm:text-3xl">
-                      <Counter value={s.value} suffix={s.suffix} />
-                    </div>
-                    <div className="mt-1.5 font-mono text-[0.65rem] uppercase tracking-[0.12em] text-muted">
-                      {s.label}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Reveal>
+    <section id="about" className="chapter">
+      <div className="container-x grid items-end gap-12 lg:grid-cols-12 lg:gap-8">
+        <div className="lg:col-span-6">
+          <SectionHeading title="Turning ideas into shipped software" />
+          <div className="text-halo mt-8 max-w-prose space-y-6 text-ink/80">
+            {about.paragraphs.map((p) => (
+              <p key={p.slice(0, 24)}>{p}</p>
+            ))}
           </div>
+          <ul className="text-halo mt-10 grid gap-x-8 sm:grid-cols-2">
+            {about.highlights.map((h) => (
+              <li key={h} className="border-t border-line py-4 font-medium text-ink">
+                {h}
+              </li>
+            ))}
+          </ul>
         </div>
+
+        {/* the portrait stands in front of the fingerprint */}
+        <figure className="relative mx-auto w-full max-w-[24rem] tall:order-first tall:-mt-[34svh] tall:max-w-[20rem] lg:col-span-5 lg:col-start-8">
+          <img
+            src={asset('img/profile_pic.webp')}
+            alt={`Portrait of ${profile.name}`}
+            width={920}
+            height={690}
+            className="aspect-[3/4] w-full object-cover object-[52%_100%]"
+            style={{
+              WebkitMaskImage: 'linear-gradient(#000 80%, transparent)',
+              maskImage: 'linear-gradient(#000 80%, transparent)',
+            }}
+          />
+          <Reveal className="absolute inset-x-0 bottom-0">
+            <figcaption className="glass flex items-center gap-6 p-6">
+              <p className="font-display text-display font-bold text-ink">
+                <Counter value={lead.value} suffix={lead.suffix} />
+              </p>
+              <div>
+                <p className="font-medium text-ink">{lead.label}</p>
+                <p className="mt-1 text-label">
+                  {rest.map((s) => `${s.value} ${s.label.toLowerCase().replace('ice-cinno', 'ICE-CInno')}`).join(', ')}
+                </p>
+              </div>
+            </figcaption>
+          </Reveal>
+        </figure>
       </div>
     </section>
   )

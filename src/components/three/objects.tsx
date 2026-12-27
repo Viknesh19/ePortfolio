@@ -1,391 +1,570 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { scrollBus } from '../../lib/scrollBus'
+import { buildShapes, COLUMNS, SHAPES } from './shapes'
 
-export type SceneQuality = { stars: number; drift: number; glyphs: number }
+export const FLOOR = -2.15
+/** The plane the rings and their dust orbit in */
+export const TILT = new THREE.Euler(0.2, 0, -0.34)
 
-/* ------------------------------------------------------------------ */
-/* Shared palette refs — mutated per-frame by the rig for theme/section */
-/* ------------------------------------------------------------------ */
-export const palette = {
-  primary: new THREE.Color('#22d9ff'),
-  secondary: new THREE.Color('#5b8cff'),
-  tertiary: new THREE.Color('#b26bff'),
+const FAR = new THREE.Vector3(99, 99, 0)
+
+// One set of uniforms shared by every material, written once per frame by the rig in Scene.tsx.
+export const U = {
+  uTime: { value: 0 },
+  /** 0..1 as the world assembles on first load */
+  uIntro: { value: 0 },
+  uChapter: { value: 0 },
+  /** how far the object steps back for the copy in front of it: 1 = fully lit */
+  uFocus: { value: 1 },
+  uProgress: { value: 0 },
+  uPick: { value: 0 },
+  /** turn of the skill constellation, radians */
+  uSpin: { value: 0 },
+  uPointer: { value: FAR.clone() },
+  /** px per world unit at distance 1 */
+  uScale: { value: 1000 },
+  uBoost: { value: 0 },
+  uBg: { value: new THREE.Color() },
+  uInk: { value: new THREE.Color() },
+  uBrand: { value: new THREE.Color() },
+  /** the hottest part of the light: white on dark, the accent itself on paper */
+  uHot: { value: new THREE.Color() },
+  /** 0 = dark theme, 1 = light theme */
+  uPaper: { value: 0 },
+  uTilt: {
+    value: new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromEuler(TILT)),
+  },
 }
 
-/* ------------------------------------------------------------------ */
-/* Starfield — two parallax shells of points                           */
-/* ------------------------------------------------------------------ */
-export function Starfield({ count }: { count: number }) {
-  const group = useRef<THREE.Group>(null)
+const COMMON = /* glsl */ `
+  uniform float uTime, uIntro, uFocus, uPaper;
+  uniform vec3 uBg, uInk, uBrand, uHot;
 
-  const [near, far] = useMemo(() => {
-    const make = (n: number, rMin: number, rMax: number) => {
-      const pos = new Float32Array(n * 3)
-      for (let i = 0; i < n; i++) {
-        const r = rMin + Math.random() * (rMax - rMin)
-        const theta = Math.random() * Math.PI * 2
-        const phi = Math.acos(2 * Math.random() - 1)
-        pos[i * 3] = r * Math.sin(phi) * Math.cos(theta)
-        pos[i * 3 + 1] = r * Math.cos(phi) * 0.6
-        pos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta)
-      }
-      const g = new THREE.BufferGeometry()
-      g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
-      return g
-    }
-    return [make(Math.floor(count * 0.55), 14, 26), make(Math.floor(count * 0.45), 26, 44)]
-  }, [count])
+  // On dark, light adds up. On paper, the same shape is printed as ink.
+  vec4 emit(vec3 c, float a) {
+    a = mix(a, min(a, 1.), uPaper);
+    return vec4(c * a, a * uPaper);
+  }
 
-  const matNear = useRef<THREE.PointsMaterial>(null)
-  const matFar = useRef<THREE.PointsMaterial>(null)
+  // Breaks up banding in the long dark gradients.
+  float dither() {
+    return (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 128.;
+  }
 
-  useFrame((_, delta) => {
-    if (!group.current) return
-    const speed = 0.008 + scrollBus.boost * 0.05
-    group.current.rotation.y += delta * speed
-    if (matNear.current) matNear.current.color.copy(palette.primary)
-    if (matFar.current) matFar.current.color.copy(palette.secondary)
+  // What shiny things reflect: the horizon, a soft box overhead and one to the left.
+  float studio(vec3 d) {
+    return exp(-abs(d.y - .03) * 22.) * .9
+      + smoothstep(.7, .97, d.y) * .45
+      + smoothstep(.84, .99, dot(d, normalize(vec3(-.72, .36, .6)))) * 1.1;
+  }
+`
+
+function glsl(vertexShader: string, fragmentShader: string, extra: THREE.ShaderMaterialParameters = {}) {
+  return new THREE.ShaderMaterial({
+    vertexShader,
+    fragmentShader: COMMON + fragmentShader,
+    transparent: true,
+    premultipliedAlpha: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    ...extra,
+    uniforms: { ...U, ...extra.uniforms },
   })
-
-  return (
-    <group ref={group}>
-      <points geometry={near}>
-        <pointsMaterial
-          ref={matNear}
-          size={0.05}
-          sizeAttenuation
-          transparent
-          opacity={0.85}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
-      </points>
-      <points geometry={far}>
-        <pointsMaterial
-          ref={matFar}
-          size={0.035}
-          sizeAttenuation
-          transparent
-          opacity={0.5}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
-      </points>
-    </group>
-  )
 }
 
 /* ------------------------------------------------------------------ */
-/* GridFloor — shader grid with radial fade + outward pulse            */
+/* Backdrop: the view out of the window. Light breaking along a horizon */
 /* ------------------------------------------------------------------ */
-const gridVertex = /* glsl */ `
-  varying vec3 vWorld;
-  void main() {
-    vec4 wp = modelMatrix * vec4(position, 1.0);
-    vWorld = wp.xyz;
-    gl_Position = projectionMatrix * viewMatrix * wp;
-  }
-`
-const gridFragment = /* glsl */ `
-  varying vec3 vWorld;
-  uniform vec3 uColor;
-  uniform float uTime;
-  uniform float uOpacity;
-  void main() {
-    vec2 coord = vWorld.xz * 0.5;
-    vec2 g = abs(fract(coord) - 0.5) / fwidth(coord);
-    float line = 1.0 - min(min(g.x, g.y), 1.0);
-    float dist = length(vWorld.xz);
-    float fade = 1.0 - smoothstep(6.0, 40.0, dist);
-    float ring = abs(dist - mod(uTime * 5.0, 44.0));
-    float pulse = smoothstep(1.6, 0.0, ring) * 0.7;
-    float a = (line * 0.5 + pulse * line) * fade * uOpacity;
-    if (a < 0.003) discard;
-    gl_FragColor = vec4(uColor, a);
-  }
-`
-
-export function GridFloor() {
-  const mat = useRef<THREE.ShaderMaterial>(null)
-  const uniforms = useMemo(
-    () => ({
-      uColor: { value: new THREE.Color('#22d9ff') },
-      uTime: { value: 0 },
-      uOpacity: { value: 0.55 },
-    }),
+export function Backdrop() {
+  const material = useMemo(
+    () =>
+      glsl(
+        /* glsl */ `
+        varying vec3 vDir;
+        void main() {
+          vec4 v = inverse(projectionMatrix) * vec4(position.xy, 1., 1.);
+          vDir = inverse(mat3(viewMatrix)) * (v.xyz / v.w);
+          gl_Position = vec4(position.xy, 1., 1.);
+        }`,
+        /* glsl */ `
+        uniform float uChapter;
+        varying vec3 vDir;
+        void main() {
+          vec3 d = normalize(vDir);
+          // the light always sits behind the core, so it follows the camera round
+          float az = max(dot(normalize(d.xz), normalize(-cameraPosition.xz)), 0.);
+          float h = abs(d.y);
+          float edge = exp(-h * 230.) * pow(az, 30.);
+          // the bright line steps back when there is copy in front of it
+          edge *= uFocus * (1. - .85 * smoothstep(8.3, 9., uChapter));
+          float low = exp(-h * 20.) * pow(az, 12.);
+          float air = exp(-h * 5.) * pow(az, 4.);
+          vec3 dark = uBg + uInk * (edge * .7 + low * .15 + air * .04) + uBrand * (edge * .12 + low * .025);
+          vec3 paper = uBg * (.955 + air * .05) + (uBrand - uBg) * (edge * .3 + low * .07);
+          gl_FragColor = vec4(mix(dark * mix(.4, 1., uIntro), paper, uPaper) + dither(), 1.);
+        }`,
+        { transparent: false, premultipliedAlpha: false, depthTest: false },
+      ),
     [],
   )
-
-  useFrame((state) => {
-    if (!mat.current) return
-    mat.current.uniforms.uTime.value = state.clock.elapsedTime * (1 + scrollBus.boost * 2)
-    ;(mat.current.uniforms.uColor.value as THREE.Color).copy(palette.primary)
-  })
-
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.2, 0]}>
-      <planeGeometry args={[90, 90]} />
-      <shaderMaterial
-        ref={mat}
-        vertexShader={gridVertex}
-        fragmentShader={gridFragment}
-        uniforms={uniforms}
-        transparent
-        depthWrite={false}
-      />
+    <mesh material={material} frustumCulled={false} renderOrder={-10}>
+      <planeGeometry args={[2, 2]} />
     </mesh>
   )
 }
 
 /* ------------------------------------------------------------------ */
-/* Glow sprite texture (fake bloom)                                    */
+/* Stars                                                               */
 /* ------------------------------------------------------------------ */
-function makeGlowTexture() {
-  const c = document.createElement('canvas')
-  c.width = c.height = 128
-  const ctx = c.getContext('2d')!
-  const grd = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
-  grd.addColorStop(0, 'rgba(255,255,255,0.9)')
-  grd.addColorStop(0.25, 'rgba(255,255,255,0.35)')
-  grd.addColorStop(1, 'rgba(255,255,255,0)')
-  ctx.fillStyle = grd
-  ctx.fillRect(0, 0, 128, 128)
-  const tex = new THREE.CanvasTexture(c)
-  tex.needsUpdate = true
-  return tex
+export function Stars({ count }: { count: number }) {
+  const [geometry, material] = useMemo(() => {
+    const p = new Float32Array(count * 3)
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2
+      const up = Math.pow(Math.random(), 1.4)
+      const q = Math.sqrt(1 - up * up)
+      p.set([Math.cos(a) * q * 40, up * 40, Math.sin(a) * q * 40], i * 3)
+    }
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3))
+    const m = glsl(
+      /* glsl */ `
+      uniform float uTime, uScale;
+      varying float vA;
+      void main() {
+        float s = fract(sin(dot(position, vec3(12.98, 78.23, 37.72))) * 43758.5);
+        vec4 mv = viewMatrix * vec4(position + cameraPosition, 1.);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = max(1.2, uScale * mix(.03, .1, s * s) / 40.);
+        vA = mix(.16, .62, s * s) * (.75 + .25 * sin(uTime * (.4 + s) + s * 40.));
+      }`,
+      /* glsl */ `
+      varying float vA;
+      void main() {
+        float a = smoothstep(1., .2, length(gl_PointCoord - .5) * 2.) * vA * mix(1., .4, uPaper);
+        gl_FragColor = emit(uInk, a * uIntro);
+      }`,
+    )
+    return [g, m]
+  }, [count])
+  return <points geometry={geometry} material={material} frustumCulled={false} renderOrder={-9} />
 }
 
 /* ------------------------------------------------------------------ */
-/* HoloCore — the reactor: wireframe shells, rings, satellites, glow   */
+/* Floor: dark glass with a faint grid. It covers the mirrored world    */
+/* below it, which is what makes it look polished.                      */
 /* ------------------------------------------------------------------ */
-export function HoloCore() {
-  const group = useRef<THREE.Group>(null)
-  const inner = useRef<THREE.Mesh>(null)
-  const mid = useRef<THREE.Mesh>(null)
-  const ringA = useRef<THREE.Mesh>(null)
-  const ringB = useRef<THREE.Mesh>(null)
-  const sats = useRef<THREE.Group>(null)
-  const glowMat = useRef<THREE.SpriteMaterial>(null)
-  const innerMat = useRef<THREE.MeshBasicMaterial>(null)
-  const midMat = useRef<THREE.MeshBasicMaterial>(null)
-  const ringMatA = useRef<THREE.MeshBasicMaterial>(null)
-  const ringMatB = useRef<THREE.MeshBasicMaterial>(null)
+export function Floor() {
+  const material = useMemo(
+    () =>
+      glsl(
+        /* glsl */ `
+        varying vec3 vW;
+        void main() {
+          vec4 w = modelMatrix * vec4(position, 1.);
+          vW = w.xyz;
+          gl_Position = projectionMatrix * viewMatrix * w;
+        }`,
+        /* glsl */ `
+        varying vec3 vW;
+        void main() {
+          float d = length(vW.xz);
+          vec2 q = vW.xz * .5;
+          vec2 g = abs(fract(q - .5) - .5) / fwidth(q);
+          float line = 1. - min(min(g.x, g.y), 1.);
+          float near = exp(-d * .13);
+          float pool = exp(-d * d * .16);
+          float wave = smoothstep(1.6, 0., abs(d - mod(uTime * 2.2, 36.)));
+          vec3 v = normalize(cameraPosition - vW);
+          float cover = mix(.92, .55, pow(1. - v.y, 3.)) * smoothstep(36., 7., d);
+          vec3 c = uBg + (uInk - uBg) * exp(-d * d * .05) * .012 + (uBrand - uBg) * pool * .05;
+          c += (uInk - uBg) * line * near * (.09 + wave * .22);
+          gl_FragColor = vec4(c + dither(), cover);
+        }`,
+        { premultipliedAlpha: false },
+      ),
+    [],
+  )
+  return (
+    <mesh material={material} rotation-x={-Math.PI / 2} position-y={FLOOR} renderOrder={-4}>
+      <planeGeometry args={[90, 90]} />
+    </mesh>
+  )
+}
 
-  const glowTex = useMemo(makeGlowTexture, [])
+/* ------------------------------------------------------------------ */
+/* Reactor: nucleus in a crystal, a dark glass shell, machined rings    */
+/* ------------------------------------------------------------------ */
+/** Unshared vertices plus barycentrics, so the shader can draw facet edges. */
+function faceted(source: THREE.BufferGeometry) {
+  const g = source.index ? source.toNonIndexed() : source
+  const n = g.attributes.position.count
+  const b = new Float32Array(n * 3)
+  for (let i = 0; i < n; i++) b[i * 3 + (i % 3)] = 1
+  g.setAttribute('aBary', new THREE.BufferAttribute(b, 3))
+  return g
+}
 
-  useFrame((state, delta) => {
-    const t = state.clock.elapsedTime
-    const boost = 1 + scrollBus.boost * 3
-    if (inner.current) {
-      inner.current.rotation.y += delta * 0.25 * boost
-      inner.current.rotation.x += delta * 0.1 * boost
-      const s = 1 + Math.sin(t * 1.6) * 0.04
-      inner.current.scale.setScalar(s)
+/** A ring with a rectangular section, lying in XZ. */
+function band(inner: number, outer: number, thick: number) {
+  const h = thick / 2
+  const c = thick * 0.22 // small bevel, so the edges catch light
+  const profile = [
+    [inner, -h + c],
+    [inner, h - c],
+    [inner + c, h],
+    [outer - c, h],
+    [outer, h - c],
+    [outer, -h + c],
+    [outer - c, -h],
+    [inner + c, -h],
+    [inner, -h + c],
+  ].map(([x, y]) => new THREE.Vector2(x, y))
+  return faceted(new THREE.LatheGeometry(profile, 192))
+}
+
+const WORLD_VERTEX = /* glsl */ `
+  attribute vec3 aBary;
+  varying vec3 vB, vW, vP;
+  void main() {
+    vB = aBary;
+    vP = position;
+    vec4 w = modelMatrix * vec4(position, 1.);
+    vW = w.xyz;
+    gl_Position = projectionMatrix * viewMatrix * w;
+  }
+`
+
+/** Flat facets that bend the view behind them. `body` is how much the glass darkens what it covers. */
+function glassMaterial(uY: { value: number }, side: THREE.Side, body: number, edge: number, ior: number) {
+  return glsl(
+    WORLD_VERTEX,
+    /* glsl */ `
+    uniform float uY, uBody, uEdge, uIor;
+    varying vec3 vB, vW, vP;
+    void main() {
+      vec3 v = normalize(cameraPosition - vW);
+      vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
+      n *= sign(dot(n, v));
+      vec3 core = vec3(0., uY, 0.);
+      float fres = pow(1. - dot(n, v), 4.);
+      // each facet holds its own displaced image of the nucleus
+      float miss = length(cross(refract(-v, n, uIor), vW - core));
+      float seen = exp(-miss * miss * 26.);
+      float halo = exp(-miss * miss * 3.2);
+      float shine = studio(reflect(-v, n));
+      vec3 b = vB / fwidth(vB);
+      float near = min(min(b.x, b.y), b.z);
+      float line = (1. - smoothstep(.25, 1.35, near)) * uEdge;
+      // edges are lit from inside, and by the studio where they face it
+      float lit = .28 + shine * .8 + halo * .5;
+      vec3 c = uInk * (line * lit + shine * .20 + fres * .22) + uBrand * (seen * .55 + halo * .10) + uHot * seen * seen * .5;
+      vec3 ink = mix(uInk, uBrand, clamp((seen + halo * .5) / (seen + halo * .5 + line + .15), 0., 1.));
+      float cover = clamp(line * .55 + shine * .08 + seen * .55 + halo * .12 + fres * .14, 0., 1.);
+      gl_FragColor = mix(vec4(c, uBody), vec4(ink * cover, cover), uPaper);
+    }`,
+    { side, uniforms: { uY, uBody: { value: body }, uEdge: { value: edge }, uIor: { value: ior } } },
+  )
+}
+
+/** Dark machined metal. `ticks` engraves a dial on the flat faces, with a gauge showing scroll progress. */
+function metalMaterial(uY: { value: number }, inner = 0, outer = 0, ticks = 0) {
+  return glsl(
+    WORLD_VERTEX,
+    /* glsl */ `
+    uniform float uY, uIn, uOut, uTicks, uProgress;
+    varying vec3 vB, vW, vP;
+    void main() {
+      vec3 v = normalize(cameraPosition - vW);
+      vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
+      n *= sign(dot(n, v));
+      vec3 to = vec3(0., uY, 0.) - vW;
+      float warm = max(dot(n, normalize(to)), 0.) / (.5 + dot(to, to) * .5);
+      float shine = studio(reflect(-v, n));
+      float fres = pow(1. - max(dot(n, v), 0.), 4.);
+      vec3 c = mix(uInk * (.03 + shine * .5 + fres * .22), mix(uInk, vec3(1.), .1 + shine * .55), uPaper) + uBrand * warm * .7;
+      if (uTicks > 0.) {
+        float r = length(vP.xz);
+        float turn = fract(atan(vP.x, vP.z) / 6.2831853);
+        float px = fwidth(r);
+        float k = turn * uTicks;
+        float off = abs(fract(k + .5) - .5) / uTicks * 6.2831853 * r;
+        float major = step(mod(floor(k + .5), 10.), .5);
+        float u = (r - uIn) / (uOut - uIn);
+        float tick = (1. - smoothstep(.004, .004 + px * 1.2, off)) * step(mix(.66, .42, major), u) * step(u, .9);
+        float groove = smoothstep(.13, .15, u) * (1. - smoothstep(.24, .26, u));
+        float on = groove * step(turn, uProgress);
+        vec3 mark = mix(uInk, vec3(1.), uPaper);
+        c = mix(c, mark * mix(.45, .95, major), tick);
+        c = mix(c, uBg, groove * .8);
+        c = mix(c, uBrand, on);
+      }
+      gl_FragColor = vec4(c * uIntro, 1.);
+    }`,
+    {
+      transparent: false,
+      premultipliedAlpha: false,
+      depthWrite: true,
+      uniforms: { uY, uIn: { value: inner }, uOut: { value: outer }, uTicks: { value: ticks } },
+    },
+  )
+}
+
+/** Size of the nucleus in each chapter: it stays lit inside whatever the matter becomes. */
+const NUCLEUS = [1, 0.45, 0.8, 0.45, 0.4, 0.45, 0.45, 0.35, 0.45, 0.001]
+
+export const across = (table: number[], c: number) => {
+  const i = Math.min(Math.floor(c), table.length - 2)
+  return THREE.MathUtils.lerp(table[i], table[i + 1], THREE.MathUtils.smoothstep(c - i, 0, 1))
+}
+
+const home = new THREE.Quaternion().setFromEuler(TILT)
+const facing = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0))
+
+export function Reactor({ mirror = false }: { mirror?: boolean }) {
+  const shell = useRef<THREE.Group>(null)
+  const crystal = useRef<THREE.Group>(null)
+  const rings = useRef<THREE.Group>(null)
+  const dial = useRef<THREE.Mesh>(null)
+  const gimbal = useRef<THREE.Mesh>(null)
+  const hoop = useRef<THREE.Group>(null)
+  const nucleus = useRef<THREE.Mesh>(null)
+
+  const m = useMemo(() => {
+    const uY = { value: mirror ? FLOOR * 2 : 0 }
+    const core = glsl(
+      /* glsl */ `
+      varying vec3 vN, vV, vL;
+      void main() {
+        vec4 w = modelMatrix * vec4(position, 1.);
+        vL = position;
+        vN = normalize(mat3(modelMatrix) * normal);
+        vV = normalize(cameraPosition - w.xyz);
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }`,
+      /* glsl */ `
+      varying vec3 vN, vV, vL;
+      void main() {
+        float nv = abs(dot(normalize(vN), normalize(vV)));
+        gl_FragColor = emit(mix(uBrand, uHot, smoothstep(.25, .8, nv)), smoothstep(0., .5, nv) * uIntro * uFocus);
+      }`,
+    )
+    const glow = glsl(
+      /* glsl */ `
+      varying vec2 vP;
+      void main() {
+        vP = position.xy;
+        float s = length(modelMatrix[0].xyz);
+        vec4 mv = viewMatrix * modelMatrix * vec4(0., 0., 0., 1.);
+        mv.xy += position.xy * s * 5.;
+        gl_Position = projectionMatrix * mv;
+      }`,
+      /* glsl */ `
+      varying vec2 vP;
+      void main() {
+        float r = length(vP);
+        float g = exp(-r * 13.) * .5 + exp(-r * 4.6) * .09;
+        g += exp(-abs(vP.y) * 150.) * exp(-abs(vP.x) * 4.) * .3;
+        g *= smoothstep(1., .5, r) * (.92 + .08 * sin(uTime * 1.6)) * uIntro * uFocus;
+        gl_FragColor = emit(uBrand, max(g * mix(1., .5, uPaper) + dither() * step(r, .9), 0.));
+      }`,
+      { depthTest: false },
+    )
+    return {
+      core,
+      glow,
+      back: glassMaterial(uY, THREE.BackSide, 0.1, 0.45, 0.8),
+      front: glassMaterial(uY, THREE.FrontSide, 0.16, 0.9, 0.72),
+      crystalBack: glassMaterial(uY, THREE.BackSide, 0, 0.5, 0.75),
+      crystalFront: glassMaterial(uY, THREE.FrontSide, 0, 0.8, 0.6),
+      dialMetal: metalMaterial(uY, 1.8, 2.12, 120),
+      metal: metalMaterial(uY),
+      ico: faceted(new THREE.IcosahedronGeometry(1.4, 1)),
+      gem: faceted(new THREE.IcosahedronGeometry(0.62, 0)),
+      dialRing: band(1.8, 2.12, 0.07),
+      gimbalRing: band(2.3, 2.36, 0.14),
+      hoopRing: band(2.62, 2.66, 0.04),
+      pod: faceted(new THREE.BoxGeometry(0.1, 0.16, 0.26)),
     }
-    if (mid.current) {
-      mid.current.rotation.y -= delta * 0.12 * boost
-      mid.current.rotation.z += delta * 0.07 * boost
-    }
-    if (ringA.current) ringA.current.rotation.z += delta * 0.3 * boost
-    if (ringB.current) ringB.current.rotation.z -= delta * 0.22 * boost
-    if (sats.current) sats.current.rotation.y += delta * 0.45 * boost
+  }, [mirror])
 
-    // portal expansion near the end of the scroll (contact)
-    const portal = Math.max(0, (scrollBus.progress - 0.86) / 0.14)
-    const ringScale = 1 + portal * 2.4
-    if (ringA.current) ringA.current.scale.setScalar(ringScale)
-    if (ringB.current) ringB.current.scale.setScalar(1 + portal * 3.2)
+  useFrame(() => {
+    const t = U.uTime.value
+    const c = U.uChapter.value
+    const { smoothstep, lerp } = THREE.MathUtils
+    const intro = U.uIntro.value
+    const open = (1 - smoothstep(c, 0, 0.8)) * lerp(0.6, 1, intro)
+    const gate = smoothstep(c, 8.2, 9)
 
-    if (innerMat.current) innerMat.current.color.copy(palette.primary)
-    if (midMat.current) midMat.current.color.copy(palette.secondary)
-    if (ringMatA.current) ringMatA.current.color.copy(palette.primary)
-    if (ringMatB.current) ringMatB.current.color.copy(palette.tertiary)
-    if (glowMat.current) {
-      glowMat.current.color.copy(palette.primary)
-      glowMat.current.opacity = 0.5 + Math.sin(t * 1.6) * 0.12 + portal * 0.3
-    }
+    // the mirrored copy flips front and back faces, which only swaps two very similar glass passes
+    shell.current!.visible = open > 0.001
+    shell.current!.scale.setScalar(Math.max(open, 1e-4))
+    shell.current!.rotation.set(t * 0.05, t * 0.11, 0)
+    crystal.current!.rotation.set(-t * 0.16, -t * 0.23, 0)
+
+    const size = open + gate * 0.78
+    rings.current!.visible = size > 0.001
+    rings.current!.scale.setScalar(Math.max(size, 1e-4))
+    rings.current!.quaternion.slerpQuaternions(home, facing, gate)
+    dial.current!.rotation.y = -t * 0.04 + (1 - intro) * 2
+    gimbal.current!.rotation.x = (1 - gate) * (0.5 + Math.sin(t * 0.17) * 0.35 + (1 - intro) * 3)
+    gimbal.current!.rotation.z = (1 - gate) * (t * 0.09)
+    hoop.current!.rotation.y = t * 0.22
+
+    const pulse = 1 + Math.sin(t * 1.6) * 0.04
+    nucleus.current!.scale.setScalar(Math.max(0.001, across(NUCLEUS, c) * lerp(0.1, 1, intro) * pulse))
   })
 
+  const o = mirror ? -8 : 2
   return (
-    <group ref={group} position={[0, 0.2, 0]}>
-      {/* fake bloom */}
-      <sprite scale={[7, 7, 1]}>
-        <spriteMaterial
-          ref={glowMat}
-          map={glowTex}
-          transparent
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
-      </sprite>
-
-      <mesh ref={inner}>
-        <icosahedronGeometry args={[1, 1]} />
-        <meshBasicMaterial ref={innerMat} wireframe transparent opacity={0.9} />
+    <group position-y={mirror ? FLOOR * 2 : 0} scale-y={mirror ? -1 : 1}>
+      <mesh ref={nucleus} material={m.core} renderOrder={o + 2}>
+        <sphereGeometry args={[0.19, 32, 24]} />
+        <mesh material={m.glow} renderOrder={o + 5} frustumCulled={false}>
+          <planeGeometry args={[2, 2]} />
+        </mesh>
       </mesh>
-
-      <mesh ref={mid}>
-        <icosahedronGeometry args={[1.55, 1]} />
-        <meshBasicMaterial ref={midMat} wireframe transparent opacity={0.28} />
-      </mesh>
-
-      <mesh ref={ringA} rotation={[Math.PI / 2.4, 0, 0]}>
-        <torusGeometry args={[2.4, 0.012, 8, 96]} />
-        <meshBasicMaterial ref={ringMatA} transparent opacity={0.6} />
-      </mesh>
-
-      <mesh ref={ringB} rotation={[Math.PI / 1.7, 0.4, 0]}>
-        <torusGeometry args={[3.1, 0.008, 8, 96]} />
-        <meshBasicMaterial ref={ringMatB} transparent opacity={0.45} />
-      </mesh>
-
-      <group ref={sats}>
-        {[0, 1, 2].map((i) => {
-          const angle = (i / 3) * Math.PI * 2
-          return (
+      <group ref={shell}>
+        <mesh geometry={m.ico} material={m.back} renderOrder={o} />
+        <group ref={crystal}>
+          <mesh geometry={m.gem} material={m.crystalBack} renderOrder={o + 1} />
+          <mesh geometry={m.gem} material={m.crystalFront} renderOrder={o + 3} />
+        </group>
+        <mesh geometry={m.ico} material={m.front} renderOrder={o + 4} />
+      </group>
+      <group ref={rings}>
+        <mesh ref={dial} geometry={m.dialRing} material={m.dialMetal} renderOrder={o} />
+        <mesh ref={gimbal} geometry={m.gimbalRing} material={m.metal} renderOrder={o} />
+        <group ref={hoop}>
+          <mesh geometry={m.hoopRing} material={m.metal} renderOrder={o} />
+          {[0, 2.2, 4.1].map((a) => (
             <mesh
-              key={i}
-              position={[Math.cos(angle) * 2.4, Math.sin(angle * 2) * 0.4, Math.sin(angle) * 2.4]}
-            >
-              <octahedronGeometry args={[0.12, 0]} />
-              <meshBasicMaterial color="#ffffff" transparent opacity={0.85} />
-            </mesh>
-          )
-        })}
+              key={a}
+              geometry={m.pod}
+              material={m.metal}
+              position={[Math.sin(a) * 2.64, 0, Math.cos(a) * 2.64]}
+              rotation-y={a + Math.PI / 2}
+              renderOrder={o}
+            />
+          ))}
+        </group>
       </group>
     </group>
   )
 }
 
 /* ------------------------------------------------------------------ */
-/* DriftParticles — ambient dust with per-vertex palette colors        */
+/* Matter: one particle field that becomes a different object per section */
 /* ------------------------------------------------------------------ */
-export function DriftParticles({ count }: { count: number }) {
-  const geom = useMemo(() => {
-    const pos = new Float32Array(count * 3)
-    const col = new Float32Array(count * 3)
-    const c0 = new THREE.Color('#22d9ff')
-    const c1 = new THREE.Color('#5b8cff')
-    const c2 = new THREE.Color('#b26bff')
-    for (let i = 0; i < count; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * 24
-      pos[i * 3 + 1] = (Math.random() - 0.5) * 14
-      pos[i * 3 + 2] = (Math.random() - 0.5) * 24
-      const c = [c0, c1, c2][Math.floor(Math.random() * 3)]
-      col[i * 3] = c.r
-      col[i * 3 + 1] = c.g
-      col[i * 3 + 2] = c.b
+const MATTER_VERTEX = /* glsl */ `
+  uniform sampler2D uShapes;
+  uniform mat3 uTilt;
+  uniform float uTime, uIntro, uChapter, uFocus, uPick, uSpin, uScale, uBoost, uMirror;
+  uniform int uCount;
+  uniform vec3 uInk, uBrand, uPointer;
+  varying vec4 vC;
+
+  mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+
+  vec4 shape(int k) {
+    int i = k * uCount + gl_VertexID;
+    return texelFetch(uShapes, ivec2(i % ${COLUMNS}, i / ${COLUMNS}), 0);
+  }
+
+  // How an object is held. The first and last ones spin; the rest sway so their depth reads.
+  vec3 pose(int k, vec3 p) {
+    if (k == 0) {
+      p.xz = rot(uTime * .5 / (.5 + dot(p.xz, p.xz) * .2)) * p.xz;
+      return uTilt * p;
     }
+    if (k == 2) p.xy = rot(-uSpin) * p.xy;
+    if (k == ${SHAPES.length - 1}) p.xy = rot(-uTime * .1) * p.xy;
+    else p.xz = rot(sin(uTime * .23) * .28) * p.xz;
+    return p;
+  }
+
+  // Accent carried by a point; 2 + n means "lit when skill group n is selected".
+  float accent(float w) { return w < 1.5 ? w : step(abs(w - 2. - uPick), .5); }
+
+  void main() {
+    vec3 seed = position;
+    int k = int(floor(uChapter));
+    int n = min(k + 1, ${SHAPES.length - 1});
+    // every particle leaves in its own time
+    float e = smoothstep(0., 1., clamp((uChapter - float(k)) * 1.7 - seed.y * .7, 0., 1.));
+    vec4 A = shape(k), B = shape(n);
+    vec3 p = mix(pose(k, A.xyz), pose(n, B.xyz), e);
+    float hue = mix(accent(A.w), accent(B.w), e);
+
+    // in transit it behaves like smoke; at rest it only breathes
+    float loose = e * (1. - e) * 4. + uBoost * .22;
+    vec3 q = p * 1.15 + uTime * .22;
+    p += (vec3(sin(q.y) + cos(q.z * 1.3), sin(q.z * 1.2) + cos(q.x), sin(q.x * 1.1) + cos(q.y * 1.4)) * .55
+      + (seed - .5) * .9) * loose;
+    p += sin(uTime * (.6 + seed) + seed * 40.) * .008;
+    p *= 1. + (1. - uIntro) * (1. + seed.y * 3.);
+
+    // the pointer pushes matter aside
+    vec3 d = p - uPointer;
+    d.z *= .5;
+    p += normalize(d + 1e-4) * exp(-dot(d, d) * 3.2) * .34;
+
+    // a slow scan line through every object except the two that spin
+    float held = smoothstep(.6, 1., uChapter) * (1. - smoothstep(8.2, 8.7, uChapter));
+    float scan = p.y - mix(-3., 3.6, fract(uTime * .1));
+    hue = max(hue, exp(-scan * scan * 90.) * held);
+
+    float above = step(${FLOOR.toFixed(2)}, p.y);
+    if (uMirror > .5) p.y = ${(FLOOR * 2).toFixed(2)} - p.y;
+    vec4 mv = viewMatrix * vec4(p, 1.);
+    gl_Position = projectionMatrix * mv;
+
+    float size = mix(.011, .027, seed.z * seed.z) * (1. + hue * .25);
+    float px = uScale * size / -mv.z;
+    gl_PointSize = clamp(px, 1.4, uScale * .0032);
+    float lit = .34 + .9 * exp(-length(p) * .26);
+    lit *= smoothstep(1.5, 5., -mv.z);
+    float haze = exp(-max(-mv.z - 8., 0.) * .07);
+    vC.rgb = mix(uInk, uBrand, hue);
+    vC.a = min(px / 1.4, 1.) * lit * haze * above * uFocus * uIntro * mix(.62, 1., hue);
+  }
+`
+
+export function Matter({ count, mirrored }: { count: number; mirrored: boolean }) {
+  const { geometry, front, back } = useMemo(() => {
+    const shapes = new THREE.DataTexture(
+      buildShapes(count),
+      COLUMNS,
+      (count * SHAPES.length) / COLUMNS,
+      THREE.RGBAFormat,
+      THREE.FloatType,
+    )
+    shapes.needsUpdate = true
+    // positions live in the texture; this attribute is three random numbers per particle
+    const seeds = Float32Array.from({ length: count * 3 }, Math.random)
     const g = new THREE.BufferGeometry()
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3))
-    return g
+    g.setAttribute('position', new THREE.BufferAttribute(seeds, 3))
+    const make = (mirror: number) =>
+      glsl(
+        MATTER_VERTEX,
+        /* glsl */ `
+        varying vec4 vC;
+        void main() {
+          float a = smoothstep(1., .3, length(gl_PointCoord - .5) * 2.) * vC.a;
+          if (a < .004) discard;
+          gl_FragColor = emit(vC.rgb, a);
+        }`,
+        { uniforms: { uShapes: { value: shapes }, uCount: { value: count }, uMirror: { value: mirror } } },
+      )
+    return { geometry: g, front: make(0), back: make(1) }
   }, [count])
 
-  const pts = useRef<THREE.Points>(null)
-
-  useFrame((_, delta) => {
-    if (!pts.current) return
-    const arr = pts.current.geometry.attributes.position.array as Float32Array
-    const speed = delta * (0.25 + Math.min(Math.abs(scrollBus.velocity) * 0.02, 1.4) + scrollBus.boost * 2)
-    for (let i = 1; i < arr.length; i += 3) {
-      arr[i] += speed * 0.35
-      if (arr[i] > 7) arr[i] = -7
-    }
-    pts.current.geometry.attributes.position.needsUpdate = true
-    pts.current.rotation.y += delta * 0.01
-  })
-
   return (
-    <points ref={pts} geometry={geom}>
-      <pointsMaterial
-        size={0.045}
-        sizeAttenuation
-        vertexColors
-        transparent
-        opacity={0.75}
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-      />
-    </points>
-  )
-}
-
-/* ------------------------------------------------------------------ */
-/* GlyphField — faint floating planes of code text                     */
-/* ------------------------------------------------------------------ */
-const GLYPH_LINES = [
-  'def extract(path: str) -> dict:',
-  'SELECT name, SUM(total) FROM invoices',
-  'await fetch("/api/invoices")',
-  'Future<void> scheduleReminder(v)',
-  'res.status === 401 && refresh()',
-  'cv2.adaptiveThreshold(gray, 255)',
-  'ORDER BY revenue DESC LIMIT 5;',
-  'Authorization: Bearer <jwt>',
-]
-
-function makeGlyphTexture() {
-  const c = document.createElement('canvas')
-  c.width = 512
-  c.height = 512
-  const ctx = c.getContext('2d')!
-  ctx.clearRect(0, 0, 512, 512)
-  ctx.font = '18px "JetBrains Mono", monospace'
-  for (let i = 0; i < 14; i++) {
-    const line = GLYPH_LINES[i % GLYPH_LINES.length]
-    const alpha = 0.25 + Math.random() * 0.5
-    ctx.fillStyle = `rgba(120, 235, 255, ${alpha})`
-    ctx.fillText(line, 10 + Math.random() * 60, 30 + i * 34)
-  }
-  const tex = new THREE.CanvasTexture(c)
-  tex.needsUpdate = true
-  return tex
-}
-
-export function GlyphField({ count }: { count: number }) {
-  const tex = useMemo(makeGlyphTexture, [])
-  const group = useRef<THREE.Group>(null)
-
-  const placements = useMemo(
-    () =>
-      Array.from({ length: count }, (_, i) => ({
-        pos: [
-          Math.sin((i / count) * Math.PI * 2) * (5 + (i % 3) * 2.4),
-          (Math.random() - 0.4) * 5,
-          Math.cos((i / count) * Math.PI * 2) * (5 + (i % 4) * 2),
-        ] as [number, number, number],
-        rotY: Math.random() * Math.PI * 2,
-        scale: 2.2 + Math.random() * 1.8,
-      })),
-    [count],
-  )
-
-  useFrame((state) => {
-    if (!group.current) return
-    const t = state.clock.elapsedTime
-    group.current.children.forEach((child, i) => {
-      child.position.y = placements[i].pos[1] + Math.sin(t * 0.4 + i * 1.7) * 0.35
-    })
-  })
-
-  return (
-    <group ref={group}>
-      {placements.map((p, i) => (
-        <mesh key={i} position={p.pos} rotation={[0, p.rotY, 0]} scale={p.scale}>
-          <planeGeometry args={[1, 1]} />
-          <meshBasicMaterial
-            map={tex}
-            transparent
-            opacity={0.16}
-            depthWrite={false}
-            side={THREE.DoubleSide}
-            blending={THREE.AdditiveBlending}
-          />
-        </mesh>
-      ))}
-    </group>
+    <>
+      {mirrored && <points geometry={geometry} material={back} frustumCulled={false} renderOrder={-6} />}
+      <points geometry={geometry} material={front} frustumCulled={false} renderOrder={1} />
+    </>
   )
 }

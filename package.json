@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit",
     "cv": "node scripts/cv/build.mjs",
     "shots": "node scripts/shots.cjs",
-    "img:webp": "node scripts/webp.cjs"
+    "img:webp": "node scripts/webp.cjs",
+    "art": "node scripts/art/render.mjs",
+    "check:scene": "node scripts/check-scene.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "^8.18.0",

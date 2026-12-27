@@ -1,7 +1,9 @@
-import { useEffect } from 'react'
+import { useCallback, useEffect } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import Lenis from 'lenis'
 import { useReducedMotion } from 'framer-motion'
-import { scrollBus } from '../../lib/scrollBus'
+import { allSections } from '../../data/profile'
+import { measure, track } from '../../lib/scrollBus'
 
 declare global {
   interface Window {
@@ -9,29 +11,30 @@ declare global {
   }
 }
 
-// Buttery smooth scrolling + the bridge that feeds scroll progress/velocity
-// into the persistent 3D scene (scrollBus is read inside useFrame).
+const IDS = allSections.map((s) => s.id)
+export const measureSections = () => measure(IDS)
+
+// Smooth scrolling, plus the feed that tells the persistent 3D scene where in the page we are.
 export function SmoothScroll() {
   const reduce = useReducedMotion()
 
+  // sections move when the layout does: load, resize, route change, a filter that adds a row
   useEffect(() => {
-    const updateFromNative = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight
-      scrollBus.progress = max > 0 ? window.scrollY / max : 0
-    }
+    const ro = new ResizeObserver(measureSections)
+    ro.observe(document.body)
+    return () => ro.disconnect()
+  }, [])
 
-    if (reduce) {
-      updateFromNative()
-      window.addEventListener('scroll', updateFromNative, { passive: true })
-      return () => window.removeEventListener('scroll', updateFromNative)
-    }
+  useEffect(() => {
+    const onScroll = () => track(window.scrollY)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
+  useEffect(() => {
+    if (reduce) return
     const lenis = new Lenis({ duration: 1.15, lerp: 0.1, smoothWheel: true })
     window.__lenis = lenis
-    lenis.on('scroll', (e: { progress: number; velocity: number }) => {
-      scrollBus.progress = e.progress
-      scrollBus.velocity = e.velocity
-    })
     let raf = 0
     const loop = (time: number) => {
       lenis.raf(time)
@@ -46,4 +49,25 @@ export function SmoothScroll() {
   }, [reduce])
 
   return null
+}
+
+function scrollToSection(id: string) {
+  const el = document.getElementById(id)
+  if (!el) return
+  if (window.__lenis) window.__lenis.scrollTo(el)
+  else el.scrollIntoView()
+}
+
+/** Go to a section of the home page from anywhere in the app. */
+export function useGoTo() {
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  return useCallback(
+    (id: string) => {
+      if (pathname === '/') return scrollToSection(id)
+      navigate('/')
+      window.setTimeout(() => scrollToSection(id), 180)
+    },
+    [navigate, pathname],
+  )
 }

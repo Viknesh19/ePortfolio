@@ -1,37 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
-import {
-  Search,
-  CornerDownLeft,
-  Compass,
-  Github,
-  Linkedin,
-  Mail,
-  FileDown,
-  SunMoon,
-  Zap,
-} from 'lucide-react'
+import { Search, Compass, FileDown, Palette, SunMoon, Zap, type LucideIcon } from 'lucide-react'
 import { allSections, cvVariants, profile } from '../../data/profile'
-import { toggleTheme } from '../../hooks/useTheme'
-import { scrollBus } from '../../lib/scrollBus'
+import { toggleAccent, toggleTheme, useTheme } from '../../hooks/useTheme'
+import { scrollBus, toggleOverdrive } from '../../lib/scrollBus'
 import { asset } from '../../lib/asset'
+import { useGoTo } from './SmoothScroll'
 
-type Cmd = {
-  id: string
-  label: string
-  hint: string
-  icon: typeof Search
-  run: () => void
-}
+type Cmd = { id: string; label: string; hint: string; icon: LucideIcon; run: () => void }
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [index, setIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
-  const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const listRef = useRef<HTMLUListElement>(null)
+  const { theme } = useTheme()
+  const goTo = useGoTo()
 
   const close = useCallback(() => {
     setOpen(false)
@@ -39,37 +23,18 @@ export function CommandPalette() {
     setIndex(0)
   }, [])
 
-  const goSection = useCallback(
-    (id: string) => {
-      const jump = () => {
-        const el = document.getElementById(id)
-        if (!el) return
-        const lenis = window.__lenis
-        if (lenis) lenis.scrollTo(el, { offset: -72 })
-        else el.scrollIntoView({ behavior: 'smooth' })
-      }
-      if (pathname !== '/') {
-        navigate('/')
-        window.setTimeout(jump, 180)
-      } else {
-        jump()
-      }
-    },
-    [navigate, pathname],
-  )
-
   const commands = useMemo<Cmd[]>(
     () => [
       ...allSections.map((s) => ({
         id: `nav-${s.id}`,
-        label: `Go to ${s.label}`,
-        hint: 'Navigate',
+        label: s.label,
+        hint: 'Go to',
         icon: Compass,
-        run: () => goSection(s.id),
+        run: () => goTo(s.id),
       })),
       ...cvVariants.map((v) => ({
         id: `cv-${v.id}`,
-        label: `Download CV · ${v.label}`,
+        label: `Download CV: ${v.label}`,
         hint: 'PDF',
         icon: FileDown,
         run: () => {
@@ -79,61 +44,42 @@ export function CommandPalette() {
           a.click()
         },
       })),
-      {
-        id: 'github',
-        label: 'Open GitHub',
-        hint: 'External',
-        icon: Github,
-        run: () => window.open('https://github.com/Viknesh19', '_blank', 'noopener'),
-      },
-      {
-        id: 'linkedin',
-        label: 'Open LinkedIn',
-        hint: 'External',
-        icon: Linkedin,
-        run: () =>
-          window.open(
-            'https://www.linkedin.com/in/vikneshwaran-murugaian-62281a359/',
-            '_blank',
-            'noopener',
-          ),
-      },
-      {
-        id: 'email',
-        label: 'Send Email',
-        hint: profile.email,
-        icon: Mail,
+      ...profile.socials.map((s) => ({
+        id: s.label,
+        label: s.label,
+        hint: 'Open',
+        icon: s.icon,
         run: () => {
-          window.location.href = `mailto:${profile.email}`
+          if (s.href.startsWith('mailto:')) window.location.href = s.href
+          else window.open(s.href, '_blank', 'noopener')
         },
-      },
+      })),
       {
         id: 'theme',
-        label: 'Toggle Theme',
-        hint: 'Dark / Blueprint',
+        label: theme === 'dark' ? 'Use light theme' : 'Use dark theme',
+        hint: 'Look',
         icon: SunMoon,
-        run: () => toggleTheme(),
+        run: toggleTheme,
       },
+      ...(theme === 'dark'
+        ? [{ id: 'accent', label: 'Switch accent colour', hint: 'Lime or cyan', icon: Palette, run: toggleAccent }]
+        : []),
       {
         id: 'overdrive',
-        label: scrollBus.boost > 0 ? 'Disable Overdrive' : 'Enable Overdrive',
+        label: scrollBus.boost > 0 ? 'Disable overdrive' : 'Enable overdrive',
         hint: 'Easter egg',
         icon: Zap,
-        run: () => {
-          scrollBus.boost = scrollBus.boost > 0 ? 0 : 1
-          window.dispatchEvent(new CustomEvent('vk:overdrive'))
-        },
+        run: toggleOverdrive,
       },
     ],
-    [goSection],
+    // `open` refreshes the overdrive label each time the palette is shown
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [goTo, theme, open],
   )
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return commands
-    return commands.filter(
-      (c) => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q),
-    )
+    return q ? commands.filter((c) => `${c.hint} ${c.label}`.toLowerCase().includes(q)) : commands
   }, [commands, query])
 
   useEffect(() => {
@@ -158,9 +104,9 @@ export function CommandPalette() {
   useEffect(() => {
     if (open) {
       returnFocus.current = document.activeElement as HTMLElement | null
-      window.setTimeout(() => inputRef.current?.focus(), 30)
+      inputRef.current?.focus()
     } else {
-      returnFocus.current?.focus()
+      returnFocus.current?.focus({ preventScroll: true })
       returnFocus.current = null
     }
     // freeze the page behind the modal (Lenis owns page scrolling)
@@ -171,6 +117,15 @@ export function CommandPalette() {
   }, [open])
 
   useEffect(() => setIndex(0), [query])
+  useEffect(() => {
+    listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' })
+  }, [index])
+
+  const run = (c: Cmd) => {
+    close()
+    window.__lenis?.start() // a frozen page ignores the jump to a section
+    c.run()
+  }
 
   const onInputKey = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
@@ -180,87 +135,71 @@ export function CommandPalette() {
       e.preventDefault()
       setIndex((i) => Math.max(i - 1, 0))
     } else if (e.key === 'Enter' && filtered[index]) {
-      filtered[index].run()
-      close()
+      run(filtered[index])
+    } else if (e.key === 'Tab') {
+      e.preventDefault() // the input is the only stop inside the dialog
     }
   }
 
+  // opened from the keyboard many times a visit, so it appears without an animation
+  if (!open) return null
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          className="fixed inset-0 z-palette grid place-items-start justify-items-center bg-bg/70 px-4 pt-[14vh] backdrop-blur-sm"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.18 }}
-          onMouseDown={(e) => e.target === e.currentTarget && close()}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Command palette"
+    <div
+      className="fixed inset-0 z-palette flex items-start justify-center bg-bg/60 px-4 pt-[14vh]"
+      onMouseDown={(e) => e.target === e.currentTarget && close()}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Commands"
+    >
+      <div className="glass w-full max-w-[36rem] overflow-hidden !bg-panel/90">
+        <div className="flex h-16 items-center gap-4 border-b border-line px-6">
+          <Search size={20} className="shrink-0" />
+          <input
+            ref={inputRef}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={onInputKey}
+            placeholder="Where to?"
+            className="h-full w-full bg-transparent text-ink outline-none placeholder:text-muted"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="commands"
+            aria-activedescendant={filtered[index] && `cmd-${filtered[index].id}`}
+            aria-label="Search commands"
+          />
+          <span className="kbd shrink-0 text-label">esc</span>
+        </div>
+
+        <ul
+          ref={listRef}
+          id="commands"
+          role="listbox"
+          aria-label="Commands"
+          className="max-h-[50vh] overflow-y-auto p-2"
+          data-lenis-prevent
         >
-          <motion.div
-            className="hud-frame holo-panel w-full max-w-lg overflow-hidden"
-            initial={{ opacity: 0, y: -14, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.98 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className="flex items-center gap-3 border-b border-line/10 px-4 py-3.5">
-              <Search size={16} className="shrink-0 text-brand" />
-              <input
-                ref={inputRef}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={onInputKey}
-                placeholder="Type a command…"
-                className="w-full bg-transparent font-mono text-sm text-ink outline-none placeholder:text-muted/60"
-                aria-label="Search commands"
-              />
-              <span className="kbd shrink-0">esc</span>
-            </div>
-
-            <ul className="max-h-[46vh] overflow-y-auto p-2" role="listbox" data-lenis-prevent>
-              {filtered.length === 0 && (
-                <li className="px-4 py-6 text-center font-mono text-xs text-muted">
-                  no commands match “{query}”
-                </li>
-              )}
-              {filtered.map((c, i) => (
-                <li key={c.id} role="option" aria-selected={i === index}>
-                  <button
-                    onMouseEnter={() => setIndex(i)}
-                    onClick={() => {
-                      c.run()
-                      close()
-                    }}
-                    className={`flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-left transition-colors ${
-                      i === index ? 'bg-brand/10 text-ink' : 'text-muted hover:text-ink'
-                    }`}
-                  >
-                    <c.icon size={15} className={i === index ? 'text-brand' : 'text-muted/70'} />
-                    <span className="flex-1 text-sm">{c.label}</span>
-                    <span className="font-mono text-[0.65rem] text-muted/60">{c.hint}</span>
-                    {i === index && <CornerDownLeft size={13} className="text-brand" />}
-                  </button>
-                </li>
-              ))}
-            </ul>
-
-            <div className="flex items-center gap-3 border-t border-line/10 px-4 py-2.5 font-mono text-[0.65rem] text-muted/70">
-              <span className="flex items-center gap-1">
-                <span className="kbd">↑↓</span> navigate
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="kbd">↵</span> run
-              </span>
-              <span className="ml-auto">
-                VK<span className="text-brand">//</span>OS
-              </span>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          {filtered.length === 0 && (
+            <li className="px-4 py-6">Nothing called “{query}”. Try “CV”, “projects” or “theme”.</li>
+          )}
+          {filtered.map((c, i) => (
+            <li
+              key={c.id}
+              id={`cmd-${c.id}`}
+              role="option"
+              aria-selected={i === index}
+              onMouseMove={() => setIndex(i)}
+              onClick={() => run(c)}
+              className={`flex h-12 cursor-pointer items-center gap-4 rounded-xl px-4 ${
+                i === index ? 'bg-ink/10 text-ink' : ''
+              }`}
+            >
+              <c.icon size={20} className={i === index ? 'text-brand' : ''} />
+              <span className="flex-1 truncate">{c.label}</span>
+              <span className="text-label text-muted">{c.hint}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   )
 }

@@ -15,30 +15,36 @@ engineering breadth (Python, Flutter, C#, APIs, data, OCR, Power Platform).
 ## Concept
 
 **VK//OS — a holographic operating system.** The portfolio is framed as a personal OS the visitor
-boots into: a terminal-style boot preloader, one persistent WebGL world (reactor core, starfield,
-grid floor) that the camera travels through as you scroll, HUD-framed glass panels for content,
-a Ctrl+K command palette as the OS command line, and a custom cursor as the OS pointer.
-Sections read as OS modules: IDENTITY (about), SKILL MATRIX, MISSION ARCHIVE (projects),
-RUNTIME LOG (experience), DATA & API OPS, CODE LAB, MOBILE DECK, TRAINING RECORDS (education),
-COMM PORTAL (contact).
+boots into: a terminal-style boot preloader, one persistent WebGL world whose particles rebuild
+themselves into a new object for every section (reactor, fingerprint, constellation, screens,
+hourglass, database, code, car, graduation cap, gate), glass panels lit by that world, a Ctrl+K
+command palette as the OS command line, and a custom cursor as the OS pointer.
+Section titles keep the OS voice ("Deployed missions", "Execution history"). Menus, the palette and
+the readout use one set of plain names (Projects, Timeline, Contact), so people find what they look for.
 
 ## Audience & scene
 
 A recruiter or client opens the link at their desk, most likely in a dim office or at night,
-on a laptop with decent GPU. Dark theme is the native mode ("blueprint" light mode is the
+on a laptop with decent GPU. Dark theme is the native mode (light is the
 alternate). They give it 30 seconds — the hero must land instantly, and every scroll must
 reward them.
 
 ## Visual system
 
-- **Palette (Drenched dark):** matte black `#050505` base; neon cyan (primary), electric blue,
-  violet accents; near-white ink. Light mode = "blueprint": cool paper, deep teal/blue inks.
+- **Palette, 60 / 30 / 10:** zero black `#050505`, graphite `#1F2329`, one lime accent `#B6FF2E`.
+  Light mode: porcelain, white and slate, signal blue `#0057FF`. The accent marks the main action,
+  the active state and live data, nothing else. Other greys are tints of the neutrals. Cyan is an
+  alternate dark accent (Ctrl+K).
 - **Type:** Chakra Petch (display — squared, HUD-native), Sora (body), JetBrains Mono (code,
-  HUD labels). Mono is legitimate here: the brand is literally a developer terminal.
-- **Materials:** glass panels with 1px cyan-tinted borders, corner brackets (HUD frames),
-  scanlines, additive glow, noise grain, vignette.
-- **Motion:** Lenis smooth scroll; scroll drives the 3D camera; Framer Motion for DOM reveals;
-  ease-out-expo curves; full `prefers-reduced-motion` fallbacks (content never gated on motion).
+  readouts). Four sizes: 12, 16, 24 and one fluid display size. The name in the hero is artwork,
+  outside the scale.
+- **Space:** 8-point grid, generous. One lead element per section.
+- **Materials:** glass with a 1px edge that catches the light of the 3D scene, on two planes. A
+  polished floor that mirrors the world. Project pictures are neutral graphite renders with one
+  accent light.
+- **Motion:** Lenis smooth scroll; scroll morphs the 3D world and moves its camera; Framer Motion for
+  DOM reveals; one ease-out curve; full `prefers-reduced-motion` fallbacks (content never gated on
+  motion).
 
 ## Hard constraints
 
