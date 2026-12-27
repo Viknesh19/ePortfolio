@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from 'lucide-react'
-import { projects } from '../data/profile'
+import { allSections, projects } from '../data/profile'
 import { asset } from '../lib/asset'
 import { scrollBus, track } from '../lib/scrollBus'
 import { Art } from '../components/ui/Art'
@@ -10,8 +10,14 @@ import { Reveal } from '../components/ui/Reveal'
 import { Screen } from '../components/ui/Screen'
 import { SectionHeading } from '../components/ui/SectionHeading'
 
-// Which object the 3D scene shows on a project's page (index in three/shapes.ts); screens otherwise.
-const OBJECT: Record<string, number> = { cartip: 7, 'power-platform': 2, yumearc: 2, ustime: 4, 'data-viz': 5 }
+// The section whose 3D object a project's page borrows; the screens of the projects section otherwise.
+const OBJECT: Record<string, string> = {
+  cartip: 'mobile',
+  'power-platform': 'skills',
+  yumearc: 'skills',
+  ustime: 'timeline',
+  'data-viz': 'systems',
+}
 
 export function ProjectDetail() {
   const { id } = useParams()
@@ -19,7 +25,7 @@ export function ProjectDetail() {
   const p = projects[idx]
 
   useEffect(() => {
-    scrollBus.hold = OBJECT[id ?? ''] ?? 3
+    scrollBus.hold = allSections.findIndex((s) => s.id === (OBJECT[id ?? ''] ?? 'projects'))
     track(window.scrollY)
     return () => {
       scrollBus.hold = null

@@ -31,6 +31,15 @@ export type ExperienceItem = {
   points: string[]
   tags: string[]
 }
+/** A system built at work */
+export type Work = {
+  title: string
+  role: string
+  stack: string[]
+  about: string
+  /** what I did on it */
+  part: string
+}
 export type Project = {
   id: string
   title: string
@@ -264,6 +273,77 @@ export const experience: ExperienceItem[] = [
       'Coordinated in real time with stage and security teams.',
     ],
     tags: ['Event Ops', 'Teamwork'],
+  },
+]
+
+// This repo is public, and so is everything in the closed list: no company or client names, no screens,
+// no code and no client figures here.
+export const companyWork: Work[] = [
+  {
+    title: 'Invoice and bank statement OCR platform',
+    role: 'Main developer',
+    stack: ['Laravel', 'Next.js', 'TypeScript', 'Python', 'Azure Functions', 'Dataverse'],
+    about:
+      'Reads invoices and bank statements, lets staff check the result, then posts it to the accounting system. Clients upload documents and see their reports in their own portal.',
+    part: 'OCR pipelines, review and bank reconciliation screens, accounting sync, financial reports and the client portal.',
+  },
+  {
+    title: 'Transport management for a haulage company',
+    role: 'Main developer',
+    stack: ['PHP', 'MySQL', 'JavaScript'],
+    about: 'Runs a haulage trip from order to invoice: dispatch, truck schedule, driver app, payroll and claims.',
+    part: 'Took over an early version and built most of what is there now: sign-in and roles, the driver app, trip costs and commission, and the accounting sync.',
+  },
+  {
+    title: 'Desktop agent for SQL Account',
+    role: 'Sole developer',
+    stack: ['C#', '.NET 8', 'COM', 'Windows service', 'Inno Setup'],
+    about:
+      'A Windows service that connects the OCR platform to the SQL Account accounting software, so documents and payments post without retyping.',
+    part: 'The job worker, reading and writing seven document types, and the installer with updates.',
+  },
+  {
+    title: 'Cloud accounting and AI statement worker',
+    role: 'Co-developer',
+    stack: ['Python', 'LLM APIs', 'Playwright', 'Windows service', 'Dataverse'],
+    about: 'Runs on a client PC. Keeps accounting records in sync with AutoCount Cloud and reads bank statements with AI.',
+    part: 'Sync jobs for tax codes, payment methods and departments, the Windows service and its installer, and reading several statements at once.',
+  },
+  {
+    title: 'PDF and document functions',
+    role: 'Co-developer',
+    stack: ['Python', 'Azure Functions', 'PyMuPDF', 'OpenCV'],
+    about:
+      'Cloud functions that split, merge and convert PDFs, match supplier names and read bank statements for other systems.',
+    part: 'Set up the first version, then added PDF and image merging and AI usage tracking.',
+  },
+  {
+    title: 'Task management for an audit and tax firm',
+    role: 'Developer in a team',
+    stack: ['Laravel', 'Next.js', 'TypeScript', 'Dataverse', 'SharePoint'],
+    about: 'Tracks clients, deadlines, documents and approvals for audit, tax and outsourcing teams.',
+    part: 'Timesheets with approvals and reminders, tax estimate changes, year-end history and the help guide.',
+  },
+  {
+    title: 'Property portal for a co-living operator',
+    role: 'Developer in a team',
+    stack: ['Laravel', 'Next.js', 'MySQL', 'Dataverse'],
+    about: 'Properties, rooms, tenants, leases, rent invoices and payments in one place, with a shared WhatsApp inbox.',
+    part: 'Replies, files and notes in the WhatsApp inbox, tenant sync with the accounting system, and role-based access.',
+  },
+  {
+    title: 'Operations portal for a logistics company',
+    role: 'Contributor',
+    stack: ['PHP', 'JavaScript', 'Dataverse'],
+    about: 'Air, ocean, road and warehouse jobs with their documents and invoices in one app, instead of lists and manual flows.',
+    part: 'A status log for invoices, credit note detection, and fixes to search and date filters.',
+  },
+  {
+    title: 'Usage credit and licence service',
+    role: 'Contributor',
+    stack: ['Python', 'Azure Functions', 'Dataverse'],
+    about: 'A small cloud service that keeps prepaid usage credit for each account and checks app licences.',
+    part: 'The licence check and its admin screen.',
   },
 ]
 
@@ -596,6 +676,7 @@ export const navLinks = [
   { id: 'about', label: 'Identity' },
   { id: 'skills', label: 'Skills' },
   { id: 'projects', label: 'Projects' },
+  { id: 'company', label: 'Company work', wide: true },
   { id: 'timeline', label: 'Timeline' },
   { id: 'systems', label: 'Systems' },
   { id: 'codelab', label: 'Code Lab', wide: true },

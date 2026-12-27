@@ -75,9 +75,11 @@ export default {
       },
       keyframes: {
         blink: { '0%, 100%': { opacity: '1' }, '50%': { opacity: '0' } },
+        rise: { from: { opacity: '0', transform: 'translateY(16px)' } },
       },
       animation: {
         blink: 'blink 1.1s step-end infinite',
+        rise: 'rise 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
       },
     },
   },

@@ -12,8 +12,8 @@ and **Tailwind CSS**.
 
 - **Persistent 3D world** — a single lazy-loaded R3F canvas behind everything. 16,384 points
   (7,168 on phones) form one object per section: reactor, fingerprint, skill constellation, screens,
-  hourglass, database, code brackets, car, graduation cap, gate. They morph on the GPU as you scroll,
-  driven by a zero-re-render `scrollBus`. Resolution steps down by itself on slow devices.
+  office towers, hourglass, database, code brackets, car, graduation cap, gate. They morph on the GPU as
+  you scroll, driven by a zero-re-render `scrollBus`. Resolution steps down by itself on slow devices.
 - **One light source** — the glass panels read the position of the light in the scene, so their edges
   catch it as you scroll. The floor mirrors the world above it.
 - **Rendered project pictures** — made for this site with a small path tracer (`scripts/art`). Their
@@ -60,8 +60,8 @@ Framer Motion 11 · Lenis · lucide-react
 │  └─ components/
 │     ├─ three/                # Scene (canvas + camera), objects (reactor, particles…), shapes
 │     ├─ layout/               # Preloader, Navbar, CommandPalette, Cursor, ScrollProgress, Footer…
-│     ├─ sections/             # Hero, About, Skills, Projects, Experience, Systems, CodeLab,
-│     │                        # Mobile, Education, Contact
+│     ├─ sections/             # Hero, About, Skills, Projects, Company, Experience, Systems,
+│     │                        # CodeLab, Mobile, Education, Contact
 │     └─ ui/                   # Reveal, TiltCard, CodeBlock, Art, Counter, Magnetic…
 ├─ legacy/                     # previous static site
 └─ .github/workflows/          # GitHub Pages deploy

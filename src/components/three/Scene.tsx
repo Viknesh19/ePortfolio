@@ -12,17 +12,17 @@ const { clamp, lerp } = THREE.MathUtils
 // in world units) to fit between the menu bar and the title: a band of the screen around tallY.
 // `rest` is how bright it stays once the section's content has scrolled over it.
 const VIEWS = {
-  //          home  about skills project time  systems code  mobile edu   contact
-  azimuth: [0, -12, 8, 24, -10, 18, -20, 34, -26, 0],
-  height: [0.4, 0.4, 0.35, 1.1, 0.7, 2.9, 0.4, 1, 1.7, 0.1],
-  distance: [9.4, 7.8, 9, 9.4, 8.6, 9.4, 9.2, 7.4, 8, 4.2],
-  x: [0.7, 0.76, 0.7, 0.72, 0.82, 0.78, 0.23, 0.71, 0.76, 0.5],
-  y: [0.41, 0.46, 0.45, 0.44, 0.48, 0.4, 0.46, 0.48, 0.46, 0.5],
-  w: [4.7, 3.6, 5, 5.4, 3, 3.2, 4.6, 4.8, 3.8, 3],
-  h: [3.8, 4.1, 4.4, 3.2, 3.8, 3.8, 3, 2.6, 2.6, 3.4],
-  tallY: [0.29, 0.24, 0.245, 0.245, 0.245, 0.245, 0.245, 0.245, 0.245, 0.42],
-  band: [0.4, 0.4, 0.29, 0.29, 0.29, 0.29, 0.29, 0.29, 0.29, 0.4],
-  rest: [0.4, 0.4, 0.4, 0.06, 0.6, 0.5, 0.5, 0.1, 0.35, 0.5],
+  //          home  about skills project company time  systems code  mobile edu   contact
+  azimuth: [0, -12, 8, 24, -32, -10, 18, -20, 34, -26, 0],
+  height: [0.4, 0.4, 0.35, 1.1, 1.2, 0.7, 2.9, 0.4, 1, 1.7, 0.1],
+  distance: [9.4, 7.8, 9, 9.4, 9.8, 8.6, 9.4, 9.2, 7.4, 8, 4.2],
+  x: [0.7, 0.76, 0.7, 0.72, 0.76, 0.82, 0.78, 0.23, 0.71, 0.76, 0.5],
+  y: [0.41, 0.46, 0.45, 0.44, 0.46, 0.48, 0.4, 0.46, 0.48, 0.46, 0.5],
+  w: [4.7, 3.6, 5, 5.4, 4.6, 3, 3.2, 4.6, 4.8, 3.8, 3],
+  h: [3.8, 4.1, 4.4, 3.2, 4.6, 3.8, 3.8, 3, 2.6, 2.6, 3.4],
+  tallY: [0.29, 0.24, 0.245, 0.245, 0.245, 0.245, 0.245, 0.245, 0.245, 0.245, 0.42],
+  band: [0.4, 0.4, 0.29, 0.29, 0.29, 0.29, 0.29, 0.29, 0.29, 0.29, 0.4],
+  rest: [0.4, 0.4, 0.4, 0.06, 0.3, 0.6, 0.5, 0.5, 0.1, 0.35, 0.5],
 }
 
 /* ------------------------------------------------------------------ */
@@ -123,6 +123,9 @@ function Rig({ reduced }: { reduced: boolean }) {
     U.uChapter.value = c
     U.uProgress.value = scrollBus.progress
     U.uPick.value = scrollBus.pick
+    U.uLights.value = reduced
+      ? scrollBus.lights
+      : clamp(U.uLights.value + (scrollBus.lights ? dt : -dt) * 1.1, 0, 1)
     // turn the shorter way round
     const turn = (scrollBus.pick * Math.PI) / 3 - U.uSpin.value
     U.uSpin.value += Math.atan2(Math.sin(turn), Math.cos(turn)) * ease

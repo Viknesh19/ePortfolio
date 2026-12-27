@@ -2,6 +2,7 @@ import { Hero } from '../components/sections/Hero'
 import { About } from '../components/sections/About'
 import { Skills } from '../components/sections/Skills'
 import { Projects } from '../components/sections/Projects'
+import { Company } from '../components/sections/Company'
 import { Experience } from '../components/sections/Experience'
 import { Systems } from '../components/sections/Systems'
 import { CodeLab } from '../components/sections/CodeLab'
@@ -18,6 +19,7 @@ export function Home() {
       <About />
       <Skills />
       <Projects />
+      <Company />
       <Experience />
       <Systems />
       <CodeLab />

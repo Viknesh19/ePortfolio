@@ -113,8 +113,8 @@ export const endpoints: Endpoint[] = [
 export const sqlResultRows = [
   { name: 'Aurora Motors', invoices: 42, revenue: 18240.5 },
   { name: 'Voltara Electric', invoices: 35, revenue: 15882 },
-  { name: 'Southkey Retail', invoices: 28, revenue: 11410.75 },
-  { name: 'JB Logistics', invoices: 19, revenue: 8904.2 },
+  { name: 'Northwind Retail', invoices: 28, revenue: 11410.75 },
+  { name: 'Acme Logistics', invoices: 19, revenue: 8904.2 },
   { name: 'Nusa Clinic', invoices: 12, revenue: 5230 },
 ]
 

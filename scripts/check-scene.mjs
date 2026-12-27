@@ -11,6 +11,12 @@ const profile = readFileSync(new URL('../src/data/profile.ts', import.meta.url),
 const sections = 1 + profile.match(/const navLinks = \[([\s\S]*?)\n\]/)[1].match(/id: '/g).length
 assert.equal(SHAPES.length, sections, `${SHAPES.length} shapes for ${sections} sections`)
 
+// so do the camera views and the size of the nucleus: a missing number would frame every later section wrong
+const read = (f) => readFileSync(new URL(`../src/components/three/${f}.tsx`, import.meta.url), 'utf8')
+const tables = [...read('Scene').match(/const VIEWS = \{[\s\S]*?\n\}/)[0].matchAll(/\w+: (\[.*\])/g), read('objects').match(/const NUCLEUS = (\[.*\])/)]
+assert.equal(tables.length, 11)
+for (const [text, list] of tables) assert.equal(JSON.parse(list).length, SHAPES.length, `one number per section: ${text}`)
+
 // every point is a real number inside the room
 for (const n of [16384, 7168]) {
   assert.equal(n % COLUMNS, 0, 'points must fill whole rows of the data texture')

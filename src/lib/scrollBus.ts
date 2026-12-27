@@ -13,6 +13,8 @@ export const scrollBus = {
   hold: null as number | null,
   /** selected skill group */
   pick: 0,
+  /** 1 while the company list is open: the lights in the office are on */
+  lights: 0,
   /** normalized pointer, -1..1 (0,0 = center); NaN until a mouse shows up */
   mx: NaN,
   my: NaN,

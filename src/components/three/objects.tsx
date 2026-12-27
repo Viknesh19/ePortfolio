@@ -4,6 +4,8 @@ import * as THREE from 'three'
 import { buildShapes, COLUMNS, SHAPES } from './shapes'
 
 export const FLOOR = -2.15
+/** The gate, the last object */
+const LAST = SHAPES.length - 1
 /** The plane the rings and their dust orbit in */
 export const TILT = new THREE.Euler(0.2, 0, -0.34)
 
@@ -19,6 +21,8 @@ export const U = {
   uFocus: { value: 1 },
   uProgress: { value: 0 },
   uPick: { value: 0 },
+  /** 0..1 as the lights in the office come on */
+  uLights: { value: 0 },
   /** turn of the skill constellation, radians */
   uSpin: { value: 0 },
   uPointer: { value: FAR.clone() },
@@ -97,7 +101,7 @@ export function Backdrop() {
           float h = abs(d.y);
           float edge = exp(-h * 230.) * pow(az, 30.);
           // the bright line steps back when there is copy in front of it
-          edge *= uFocus * (1. - .85 * smoothstep(8.3, 9., uChapter));
+          edge *= uFocus * (1. - .85 * smoothstep(${LAST - 0.7}, ${LAST}., uChapter));
           float low = exp(-h * 20.) * pow(az, 12.);
           float air = exp(-h * 5.) * pow(az, 4.);
           vec3 dark = uBg + uInk * (edge * .7 + low * .15 + air * .04) + uBrand * (edge * .12 + low * .025);
@@ -313,7 +317,7 @@ function metalMaterial(uY: { value: number }, inner = 0, outer = 0, ticks = 0) {
 }
 
 /** Size of the nucleus in each chapter: it stays lit inside whatever the matter becomes. */
-const NUCLEUS = [1, 0.45, 0.8, 0.45, 0.4, 0.45, 0.45, 0.35, 0.45, 0.001]
+const NUCLEUS = [1, 0.45, 0.8, 0.45, 0.45, 0.4, 0.45, 0.45, 0.35, 0.45, 0.001]
 
 export const across = (table: number[], c: number) => {
   const i = Math.min(Math.floor(c), table.length - 2)
@@ -396,7 +400,7 @@ export function Reactor({ mirror = false }: { mirror?: boolean }) {
     const { smoothstep, lerp } = THREE.MathUtils
     const intro = U.uIntro.value
     const open = (1 - smoothstep(c, 0, 0.8)) * lerp(0.6, 1, intro)
-    const gate = smoothstep(c, 8.2, 9)
+    const gate = smoothstep(c, LAST - 0.8, LAST)
 
     // the mirrored copy flips front and back faces, which only swaps two very similar glass passes
     shell.current!.visible = open > 0.001
@@ -461,7 +465,7 @@ export function Reactor({ mirror = false }: { mirror?: boolean }) {
 const MATTER_VERTEX = /* glsl */ `
   uniform sampler2D uShapes;
   uniform mat3 uTilt;
-  uniform float uTime, uIntro, uChapter, uFocus, uPick, uSpin, uScale, uBoost, uMirror;
+  uniform float uTime, uIntro, uChapter, uFocus, uPick, uLights, uSpin, uScale, uBoost, uMirror;
   uniform int uCount;
   uniform vec3 uInk, uBrand, uPointer;
   varying vec4 vC;
@@ -480,23 +484,27 @@ const MATTER_VERTEX = /* glsl */ `
       return uTilt * p;
     }
     if (k == 2) p.xy = rot(-uSpin) * p.xy;
-    if (k == ${SHAPES.length - 1}) p.xy = rot(-uTime * .1) * p.xy;
+    if (k == ${LAST}) p.xy = rot(-uTime * .1) * p.xy;
     else p.xz = rot(sin(uTime * .23) * .28) * p.xz;
     return p;
   }
 
-  // Accent carried by a point; 2 + n means "lit when skill group n is selected".
-  float accent(float w) { return w < 1.5 ? w : step(abs(w - 2. - uPick), .5); }
+  // Accent carried by a point; 2 + n means "lit when skill group n is selected", -1 an office window:
+  // those come on floor by floor.
+  float accent(vec4 p) {
+    if (p.w < 0.) return smoothstep(0., .15, uLights * 1.15 - (p.y + 2.1) / 4.);
+    return p.w < 1.5 ? p.w : step(abs(p.w - 2. - uPick), .5);
+  }
 
   void main() {
     vec3 seed = position;
     int k = int(floor(uChapter));
-    int n = min(k + 1, ${SHAPES.length - 1});
+    int n = min(k + 1, ${LAST});
     // every particle leaves in its own time
     float e = smoothstep(0., 1., clamp((uChapter - float(k)) * 1.7 - seed.y * .7, 0., 1.));
     vec4 A = shape(k), B = shape(n);
     vec3 p = mix(pose(k, A.xyz), pose(n, B.xyz), e);
-    float hue = mix(accent(A.w), accent(B.w), e);
+    float hue = mix(accent(A), accent(B), e);
 
     // in transit it behaves like smoke; at rest it only breathes
     float loose = e * (1. - e) * 4. + uBoost * .22;
@@ -512,7 +520,7 @@ const MATTER_VERTEX = /* glsl */ `
     p += normalize(d + 1e-4) * exp(-dot(d, d) * 3.2) * .34;
 
     // a slow scan line through every object except the two that spin
-    float held = smoothstep(.6, 1., uChapter) * (1. - smoothstep(8.2, 8.7, uChapter));
+    float held = smoothstep(.6, 1., uChapter) * (1. - smoothstep(${LAST - 0.8}, ${LAST - 0.3}, uChapter));
     float scan = p.y - mix(-3., 3.6, fract(uTime * .1));
     hue = max(hue, exp(-scan * scan * 90.) * held);
 

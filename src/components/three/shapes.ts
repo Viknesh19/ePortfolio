@@ -2,7 +2,8 @@
 // objects: one function per section, in page order (`allSections` in data/profile.ts).
 //
 // A point is [x, y, z, w]. xyz are world units around the core at 0,0,0. w is how much accent colour
-// the point carries (0..1), or 2 + k for "belongs to skill group k", which lights up when selected.
+// the point carries (0..1), 2 + k for "belongs to skill group k", which lights up when selected, or -1 for
+// an office window, which lights up while the company list is open.
 
 type Rand = () => number
 type Point = [number, number, number, number]
@@ -139,7 +140,45 @@ const screens: Shape = (r) => {
   return [x - 0.95 + k * 0.3, y - 0.66 + k * 0.2, 1.7 - k * 0.55, w]
 }
 
-/* 4 timeline: an hourglass, still running */
+/* 4 company: three office towers after hours. A few windows are lit; the others wait for the switch. */
+// x, z, half width, half depth, roof, windows across, floors
+const TOWERS = [
+  [0, 0, 0.8, 0.8, 1.9, 5, 15],
+  [-1.55, 0.3, 0.55, 0.6, 0.1, 4, 8],
+  [1.5, -0.15, 0.55, 0.6, 0.95, 4, 11],
+]
+const STREET = -2.1
+const offices: Shape = (r) => {
+  const part = r()
+  if (part < 0.02) return [span(r, -0.16, 0.16), span(r, STREET, STREET + 0.34), 0.81, 1] // the door
+  if (part < 0.03) return [0, span(r, 1.9, 2.4), 0, 1] // the mast
+  if (part < 0.1) {
+    // paving
+    const [u, v] = [span(r, -1, 1), lerp(-1, 1, floor(r() * 9) / 8)]
+    return r() < 0.5 ? [u * 2.7, STREET, v * 1.5, 0] : [v * 2.7, STREET, u * 1.5, 0]
+  }
+  const k = [0, 0, 0, 1, 2, 2][floor(r() * 6)]
+  const [x, z, w, d, roof, across, floors] = TOWERS[k]
+  if (part < 0.24) {
+    const corner = (h: number) => (r() < 0.5 ? h : -h)
+    return [x + corner(w), span(r, STREET, roof), z + corner(d), 0]
+  }
+  if (part < 0.34) {
+    const [u, v] = frame(r, w, d)
+    return [x + u, roof - (r() < 0.4 ? 0.09 : 0), z + v, 0]
+  }
+  const front = r() < 0.5 // or the left wall: the camera only sees these two
+  const col = floor(r() * across)
+  const row = floor(r() * floors)
+  const u = ((col + span(r, 0.2, 0.8)) / across) * 2 - 1
+  const y = lerp(STREET + 0.4, roof - 0.14, (row + span(r, 0.24, 0.76)) / floors)
+  const s = sin(col * 12.9 + row * 78.2 + (front ? 0 : 37.7) + k * 91.3) * 43758.5
+  const luck = s - floor(s)
+  const light = luck < 0.08 ? 1 : luck < 0.7 ? -1 : 0
+  return front ? [x + u * w, y, z + d, light] : [x - w, y, z + u * d, light]
+}
+
+/* 5 timeline: an hourglass, still running */
 const glassAt = (y: number) => 0.06 + 1.1 * pow(sin(min(abs(y) / 1.6, 1) * PI * 0.5), 1.6)
 const hourglass: Shape = (r) => {
   const part = r()
@@ -171,7 +210,7 @@ const hourglass: Shape = (r) => {
   return [gauss(r) * 0.022, span(r, -0.75, 0.25), gauss(r) * 0.022, 1]
 }
 
-/* 5 systems: a database, three tiers */
+/* 6 systems: a database, three tiers */
 const database: Shape = (r) => {
   const k = floor(r() * 3)
   const y0 = (k - 1) * 1.04
@@ -191,7 +230,7 @@ const database: Shape = (r) => {
   return [cos(q) * (R + 0.02), y0 + span(r, -0.2, 0.2), sin(q) * (R + 0.02), 1]
 }
 
-/* 6 code lab: </> */
+/* 7 code lab: </> */
 const STROKES = [
   [-1.15, 1.02, -2.05, 0],
   [-2.05, 0, -1.15, -1.02],
@@ -216,7 +255,7 @@ const code: Shape = (r) => {
   return [lerp(x0, x1, t) + nx * u, lerp(y0, y1, t) + ny * u, z, s === 4 ? 1 : 0]
 }
 
-/* 7 mobile: the car from CarTip, as a lidar scan. Nose points to +x. */
+/* 8 mobile: the car from CarTip, as a lidar scan. Nose points to +x. */
 const AXLES = [1.42, -1.36]
 const HUB = -0.56
 // the silhouette over the top of the car, tail to nose
@@ -314,7 +353,7 @@ const car: Shape = (r) => {
   return [0, 0.7, 0, 0]
 }
 
-/* 8 education: a graduation cap */
+/* 9 education: a graduation cap */
 const cap: Shape = (r) => {
   const part = r()
   if (part < 0.5) {
@@ -336,7 +375,7 @@ const cap: Shape = (r) => {
   return [1.5 + gauss(r) * 0.11 * (0.4 + f), -0.2 - f * 0.62, 0.95 + gauss(r) * 0.11 * (0.4 + f), 1]
 }
 
-/* 9 contact: a gate, facing you. The shader spins this one too. */
+/* 10 contact: a gate, facing you. The shader spins this one too. */
 const gate: Shape = (r) => {
   const a = r() * TAU
   const part = r()
@@ -355,6 +394,7 @@ export const SHAPES: Shape[] = [
   fingerprint,
   constellation,
   screens,
+  offices,
   hourglass,
   database,
   code,
