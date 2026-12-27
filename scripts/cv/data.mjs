@@ -98,8 +98,8 @@ export const experience = {
 export const projects = {
   cartip: {
     name: 'CarTip: Virtual Car Customizer & Maintenance Tracker',
-    meta: 'Final Year Project · Flutter, Supabase, LLM chatbot · 2025',
-    line: 'Flutter app with a 3D vehicle customization preview, a service-history tracker with reminders and an integrated AI chatbot. Designed the UX and built the app end to end. Silver Medal, ICE-CInno 2024.',
+    meta: 'Final Year Project · Flutter, Supabase, Firebase, LLM chatbot · 2024 - 2025',
+    line: 'Flutter app with a 3D vehicle customization preview, a service-history tracker with reminders and an integrated AI chatbot. Designed the UX and built the app end to end, with Supabase for data and Firebase for auth and notifications. Silver Medal, ICE-CInno 2024.',
   },
   ocr: {
     name: 'OCR Document & Invoice Extraction',

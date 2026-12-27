@@ -135,7 +135,7 @@ export const skillGroups: SkillGroup[] = [
     skills: [
       { name: 'Flutter & Dart', level: 82 },
       { name: 'Ionic', level: 70 },
-      { name: 'Firebase', level: 76 },
+      { name: 'Supabase & Firebase', level: 76 },
       { name: 'Mobile UI/UX', level: 80 },
     ],
   },
@@ -187,6 +187,7 @@ export const toolbelt: string[] = [
   'Pandas',
   'Power Automate',
   'Power Apps',
+  'Supabase',
   'Firebase',
   'Git',
   'REST APIs',
@@ -249,12 +250,12 @@ export const projects: Project[] = [
     id: 'cartip',
     title: 'CarTip - Virtual Car Customizer & Maintenance Tracker',
     category: 'Final Year Project',
-    year: '2025',
+    year: '2024 - 2025',
     role: 'Mobile Developer & UI/UX Designer',
     description:
       'A Flutter mobile app that lets users preview vehicle customization in 3D, track maintenance and service history, and ask questions through an integrated AI chatbot.',
     image: 'img/projects/cartip.webp',
-    tags: ['Flutter', '3D Preview', 'AI Chatbot', 'Firebase'],
+    tags: ['Flutter', '3D Preview', 'AI Chatbot', 'Supabase', 'Firebase'],
     highlights: [
       '3D vehicle preview flow for exploring customization options.',
       'Maintenance tracker for service records and reminders.',

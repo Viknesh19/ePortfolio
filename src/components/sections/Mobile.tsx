@@ -25,7 +25,7 @@ export function Mobile() {
               Native feel, <span className="text-brand text-glow">cross-platform core</span>
             </>
           }
-          subtitle="Flutter apps with Firebase backends — built end to end, from UI kit to push notifications."
+          subtitle="Flutter apps on Supabase and Firebase — built end to end, from UI kit to push notifications."
         />
 
         <div className="mt-12 grid items-center gap-12 lg:grid-cols-2">
@@ -62,7 +62,7 @@ export function Mobile() {
               </TiltCard>
             </motion.div>
             <p className="mt-5 text-center font-mono text-[0.68rem] tracking-[0.2em] text-muted/80">
-              CARTIP — FLUTTER · FIREBASE · AI
+              CARTIP — FLUTTER · SUPABASE · FIREBASE · AI
             </p>
           </Reveal>
 
@@ -82,8 +82,8 @@ export function Mobile() {
                 </div>
                 <p className="mt-4 max-w-[46ch] text-[0.95rem] leading-relaxed text-ink/80">
                   My final-year project: a virtual car customizer and maintenance tracker with an
-                  integrated AI chatbot. Designed the UX, built the Flutter frontend, wired Firebase
-                  auth and data, and integrated the LLM API.
+                  integrated AI chatbot. Designed the UX, built the Flutter frontend, wired Supabase
+                  for data and Firebase for auth and notifications, and integrated the LLM API.
                 </p>
               </Reveal>
             </div>

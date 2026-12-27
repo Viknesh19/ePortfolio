@@ -106,7 +106,7 @@ export const endpoints: Endpoint[] = [
 
 export const sqlResultRows = [
   { name: 'Aurora Motors', invoices: 42, revenue: '18,240.50' },
-  { name: 'PNE Electric', invoices: 35, revenue: '15,882.00' },
+  { name: 'Voltara Electric', invoices: 35, revenue: '15,882.00' },
   { name: 'Southkey Retail', invoices: 28, revenue: '11,410.75' },
   { name: 'JB Logistics', invoices: 19, revenue: '8,904.20' },
   { name: 'Nusa Clinic', invoices: 12, revenue: '5,230.00' },
@@ -115,7 +115,7 @@ export const sqlResultRows = [
 export const dbNodes = [
   { name: 'MySQL', role: 'Relational core', detail: 'Schemas, joins, reporting queries' },
   { name: 'SQLite', role: 'Embedded', detail: 'Local-first mobile & desktop storage' },
-  { name: 'Firebase', role: 'Realtime', detail: 'Auth, Firestore sync for Flutter apps' },
+  { name: 'Supabase', role: 'Cloud Postgres', detail: 'Flutter app data, with Firebase for auth & push' },
   { name: 'SQL Server', role: 'Enterprise', detail: 'C#/.NET line-of-business systems' },
 ]
 
@@ -123,7 +123,7 @@ export const mobileScreens = [
   {
     title: 'CarTip',
     subtitle: '3D customizer · maintenance · AI chat',
-    tech: 'Flutter + Firebase',
+    tech: 'Flutter + Supabase + Firebase',
     image: 'img/projects/cartip.webp',
   },
   {
