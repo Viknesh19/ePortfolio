@@ -217,6 +217,34 @@
     background: radial-gradient(28rem circle at var(--lx, 50%) var(--ly, 0px), hsl(var(--brand) / 0.12), transparent 72%);
   }
 
+  /* The boot window: a pane with a lit top edge and two corner brackets that follow its corners. */
+  .hud-frame {
+    position: relative;
+    border: 1px solid hsl(var(--ink) / 0.12);
+    border-radius: 1rem;
+    background:
+      linear-gradient(90deg, transparent, hsl(var(--brand) / 0.65), transparent) 50% 0 / 70% 1px no-repeat,
+      linear-gradient(165deg, hsl(var(--ink) / 0.08), hsl(var(--ink) / 0.025));
+  }
+  .hud-frame::before,
+  .hud-frame::after {
+    content: '';
+    position: absolute;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 0 solid hsl(var(--brand) / 0.75);
+  }
+  .hud-frame::before {
+    inset: -1px auto auto -1px;
+    border-width: 1px 0 0 1px;
+    border-top-left-radius: inherit;
+  }
+  .hud-frame::after {
+    inset: auto -1px -1px auto;
+    border-width: 0 1px 1px 0;
+    border-bottom-right-radius: inherit;
+  }
+
   .btn {
     display: inline-flex;
     align-items: center;
