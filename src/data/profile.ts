@@ -19,7 +19,7 @@ export type SkillGroup = {
   icon: LucideIcon
   blurb: string
   skills: Skill[]
-  /** ids of projects that used it */
+  /** where it was used: project ids, which become links, or plain text */
   proof: string[]
 }
 export type Stat = { value: number; suffix?: string; label: string }
@@ -119,7 +119,7 @@ export const skillGroups: SkillGroup[] = [
     title: 'Frontend',
     icon: Code2,
     blurb: 'Responsive, accessible interfaces with modern tooling.',
-    proof: ['pne-systems', 'lily'],
+    proof: ['this portfolio', 'pne-systems', 'lily'],
     skills: [
       { name: 'HTML, CSS & JavaScript', level: 90 },
       { name: 'React & Tailwind', level: 80 },

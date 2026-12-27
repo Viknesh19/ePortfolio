@@ -80,17 +80,24 @@ export function Skills() {
                       </ul>
                       <p className="mt-8">
                         Used in{' '}
-                        {g.proof.map((id, k) => (
-                          <span key={id}>
-                            {k > 0 && ' and '}
-                            <Link
-                              to={`/projects/${id}`}
-                              className="font-medium text-ink underline decoration-brand decoration-2 underline-offset-4 hover:text-brand"
-                            >
-                              {projects.find((p) => p.id === id)!.name}
-                            </Link>
-                          </span>
-                        ))}
+                        {g.proof.map((id, k) => {
+                          const project = projects.find((p) => p.id === id)
+                          return (
+                            <span key={id}>
+                              {k > 0 && (k === g.proof.length - 1 ? ' and ' : ', ')}
+                              {project ? (
+                                <Link
+                                  to={`/projects/${id}`}
+                                  className="font-medium text-ink underline decoration-brand decoration-2 underline-offset-4 hover:text-brand"
+                                >
+                                  {project.name}
+                                </Link>
+                              ) : (
+                                <span className="font-medium text-ink">{id}</span>
+                              )}
+                            </span>
+                          )
+                        })}
                       </p>
                     </motion.div>
                   )}
